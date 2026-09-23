@@ -1,0 +1,259 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" GroupingSetting="Access">
+  <Class Name="TestManager.Domain.Entities.Attachment">
+    <Position X="3.5" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAAAAAAAAAAAAAABAAAQAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\Attachment.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TestManager.Domain.Entities.Defect">
+    <Position X="6.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACBEAAAAAgAUEAIAAAAAAAAAAIAAAAAQAAAAQAAEA=</HashCode>
+      <FileName>Domain\Entities\Defect.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="currentState" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Field Name="Attachments" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="TestManager.Domain.Entities.Requirement" Collapsed="true">
+    <Position X="3.5" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAQAAgAEAAAAAAAAAAAAAAAAAAAAAAAAIAAAA=</HashCode>
+      <FileName>Domain\Entities\Requirement.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TestManager.Domain.Entities.Result" Collapsed="true">
+    <Position X="9.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAQQEBAQBAAAAAAAAAAAEQAAAEAAAAEAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\Result.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TestManager.Domain.Entities.TestCase" BaseTypeListCollapsed="true">
+    <Position X="0.5" Y="5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIADAEAAAAAAAEAAAACAAAQAAAAAAAASAAAAAAIAAAA=</HashCode>
+      <FileName>Domain\Entities\TestCase.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="requirements" />
+    </ShowAsCollectionAssociation>
+    <Lollipop Position="0.256" />
+  </Class>
+  <Class Name="TestManager.Domain.Entities.TestRun">
+    <Position X="12.5" Y="4" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAACAAAAQIAAAAABgAAAAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\TestRun.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="results" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="TestManager.Domain.Entities.TestSuite" BaseTypeListCollapsed="true">
+    <Position X="19.5" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIACAAAAAAAgEAAAAAAEAAQAAAIAQAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\TestSuite.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="Children" />
+    </ShowAsCollectionAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Domain.Entities.User">
+    <Position X="10.5" Y="13.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAEAAAAAQAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\User.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Role" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="TestManager.Patterns.Builder.BugReportBuilder" BaseTypeListCollapsed="true">
+    <Position X="0.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>BAAAAAAEQQAAAAAAIACCBAEAAAAAAAAAAEAAAAAAAAQ=</HashCode>
+      <FileName>Patterns\Builder\BugReportBuilder.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="attachments" />
+    </ShowAsCollectionAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.Command.ChangeDefectStatusCommand" BaseTypeListCollapsed="true">
+    <Position X="12.5" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAgAAAABAQAAAAAAAAAAAAIAAAAQAAAAAAAAAA=</HashCode>
+      <FileName>Patterns\Command\ChangeDefectStatusCommand.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="previousState" />
+    </ShowAsAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.Command.CommandHistory">
+    <Position X="8.25" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgA=</HashCode>
+      <FileName>Patterns\Command\CommandHistory.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="history" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="TestManager.Patterns.Command.SetResultCommand" BaseTypeListCollapsed="true">
+    <Position X="0.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABAAAAABAQABAAAAAAAAAAAAAIAAAAAAAAAAAA=</HashCode>
+      <FileName>Patterns\Command\SetResultCommand.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="newStatus" />
+    </ShowAsAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.State.FixedState" BaseTypeListCollapsed="true">
+    <Position X="18" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAQAAAAAAAAAAAAAIAAAAAQAAAAAAAEA=</HashCode>
+      <FileName>Patterns\State\FixedState.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.State.InProgressState" BaseTypeListCollapsed="true">
+    <Position X="15.25" Y="0.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAQAAAAAAAAAAAAAIAAAAAQAAAAAAAEA=</HashCode>
+      <FileName>Patterns\State\InProgressState.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.State.NewState" BaseTypeListCollapsed="true">
+    <Position X="13.5" Y="0.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAQAAAAAAAAAAAAAIAAAAAQAAAAAAAEA=</HashCode>
+      <FileName>Patterns\State\NewState.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.State.VerifiedState" BaseTypeListCollapsed="true">
+    <Position X="19.75" Y="8.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAQAAAAAAAAAAAAAIAAAAAQAAAAAAAEA=</HashCode>
+      <FileName>Patterns\State\VerifiedState.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.Visitor.MetricsSummary">
+    <Position X="17" Y="0.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAgAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Patterns\Visitor\MetricsSummary.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TestManager.Patterns.Visitor.MetricsVisitor" BaseTypeListCollapsed="true">
+    <Position X="9.5" Y="0.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAQAEAAAAABAIAAAAABAAAAAAAAAAIAAA=</HashCode>
+      <FileName>Patterns\Visitor\MetricsVisitor.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="allResults" />
+    </ShowAsCollectionAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.Visitor.TraceabilityMatrixVisitor" BaseTypeListCollapsed="true">
+    <Position X="6.5" Y="4" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAQAAAAAAQAEAAABACAIAAAAAEAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Patterns\Visitor\TraceabilityMatrixVisitor.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="allRequirements" />
+      <Field Name="allResults" />
+      <Field Name="rows" />
+    </ShowAsCollectionAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="TestManager.Patterns.Visitor.TraceabilityRow">
+    <Position X="3.5" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAQAAgAAQAAAAAAAAAAAAAAAACAAAAABAAAAAAAAAg=</HashCode>
+      <FileName>Patterns\Visitor\TraceabilityRow.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="LastStatus" />
+    </ShowAsAssociation>
+  </Class>
+  <Interface Name="TestManager.Domain.Entities.ITestComponent">
+    <Position X="16.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\ITestComponent.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="TestManager.Patterns.Builder.IBugReportBuilder">
+    <Position X="15" Y="11.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEAAAAAAAAAACCBAEAAAAAAAAAAEAAAAAAAAQ=</HashCode>
+      <FileName>Patterns\Builder\IBugReportBuilder.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="TestManager.Patterns.Command.ICommand">
+    <Position X="8.25" Y="13.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Patterns\Command\ICommand.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="TestManager.Patterns.State.IDefectState">
+    <Position X="9.5" Y="9.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAQAAAAAAAAAAAAAIAAAAAQAAAAAAAEA=</HashCode>
+      <FileName>Patterns\State\IDefectState.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="TestManager.Patterns.Visitor.IVisitor">
+    <Position X="16.75" Y="12" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAQAAAAAAAAAIAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Patterns\Visitor\IVisitor.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Enum Name="TestManager.Domain.Entities.AttachmentType">
+    <Position X="17.25" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAIAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAgAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\AttachmentType.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="TestManager.Domain.Entities.ResultStatus">
+    <Position X="3.5" Y="0.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAgAAAAAAAAAAAAAABAAAAAAAAAAAAAABAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\ResultStatus.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="TestManager.Domain.Entities.Severity">
+    <Position X="15.75" Y="9.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAAgAAAAAAAAgAAAAAAAAAAAAEAAA=</HashCode>
+      <FileName>Domain\Entities\Severity.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="TestManager.Domain.Entities.UserRole">
+    <Position X="10.5" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAQAAAAIAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Domain\Entities\UserRole.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
