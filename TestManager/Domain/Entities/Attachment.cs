@@ -8,9 +8,12 @@ namespace TestManager.Domain.Entities
 {
     public class Attachment
     {
-        private Guid Id { get; set; }
-        private AttachmentType Type { get; set; }
-        private string Data { get; set; }
+        public Guid Id { get; private set; }
+        public AttachmentType Type { get; set; }
+        public string Data { get; set; } = string.Empty;
+        public Guid DefectId { get; private set; }
+
+        private Attachment() { }
 
         public Attachment(AttachmentType type, string data)
         {

@@ -9,6 +9,7 @@ namespace TestManager.Patterns.State
 {
     internal class FixedState : IDefectState
     {
+        public DefectStatus Status => DefectStatus.Fixed;
         public void MarkInProgress(Defect defect)
         {
             throw new InvalidOperationException("Дефект уже виправлено, використай Reopen");

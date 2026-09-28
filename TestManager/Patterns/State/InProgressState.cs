@@ -9,6 +9,7 @@ namespace TestManager.Patterns.State
 {
     internal class InProgressState: IDefectState
     {
+        public DefectStatus Status => DefectStatus.InProgress;
         public void MarkInProgress(Defect defect)
         {
             throw new InvalidOperationException("Дефект і так у стані In Progress");

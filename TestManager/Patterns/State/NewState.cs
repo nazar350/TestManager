@@ -9,6 +9,7 @@ namespace TestManager.Patterns.State
 {
     internal class NewState: IDefectState
     {
+        public DefectStatus Status => DefectStatus.New;
         public void MarkInProgress(Defect defect)
         {
             defect.SetState(new InProgressState());

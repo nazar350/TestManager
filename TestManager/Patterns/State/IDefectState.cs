@@ -9,6 +9,7 @@ namespace TestManager.Patterns.State
 {
     public interface IDefectState
     {
+        DefectStatus DefectStatus { get; }
         public void MarkInProgress(Defect defect);
         public void MarkFixed(Defect defect);
         public void Verify(Defect defect);

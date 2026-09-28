@@ -17,7 +17,7 @@ namespace TestManager.Domain.Entities
 
         public void AddChild (ITestComponent component)
         {
-
+            
         }
 
         public void RemoveChild(ITestComponent component)

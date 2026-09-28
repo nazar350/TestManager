@@ -9,6 +9,7 @@ namespace TestManager.Patterns.State
 {
     internal class VerifiedState : IDefectState
     {
+        public DefectStatus Status => DefectStatus.Verified;
         public void MarkInProgress(Defect defect)
         {
             throw new InvalidOperationException("Дефект уже верифіковано");
