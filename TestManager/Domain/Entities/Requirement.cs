@@ -8,11 +8,20 @@ namespace TestManager.Domain.Entities
 {
     public class Requirement
     {
-        private Guid Id { get; set; }
-        private string Title { get; set; }
-        private string Description { get; set; }
+        public Guid Id { get; private set; }
+        public string Title { get; private set; } = string.Empty;
+        public string Description { get; private set; } = string.Empty;
 
+        private Requirement() { }
+
+        public Requirement(string title, string description)
+        {
+            Id = Guid.NewGuid();
+            Title = title;
+            Description = description;
+        }
         public Guid GetId() => Id;
         public string GetTitle() => Title;
     }
 }
+

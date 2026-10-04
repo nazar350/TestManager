@@ -9,50 +9,40 @@ namespace TestManager.Domain.Entities
 {
     public class Defect
     {
-        private Guid Id { get; set; }
-        private string Title { get; set; }
-        private string Description { get; set; }
-        private Severity Severity { get; set; }
-        private List<Attachment> Attachments = new List<Attachment>();
-        private IDefectState currentState { get; set; }
+        public Guid Id { get; private set; }
+        public string Title { get; private set; } = string.Empty;
+        public string Description { get; private set; } = string.Empty;
+        public Severity Severity { get; private set; }
+        public DefectStatus Status { get; private set; }
+        public Guid ResultId { get; private set; }
+        public List<Attachment> Attachments { get; private set; } = new();
+
+        private Defect() { }
 
         public Defect(string title, string description, Severity severity, List<Attachment> attachments)
         {
+            Id = Guid.NewGuid();
             Title = title;
             Description = description;
             Severity = severity;
             Attachments = attachments;
-            currentState = new NewState();
+            Status = DefectStatus.New;
         }
 
-        public IDefectState GetState()
+        private IDefectState CurrentState => Status switch
         {
-            return currentState;
-        }
+            DefectStatus.New => new NewState(),
+            DefectStatus.InProgress => new InProgressState(),
+            DefectStatus.Fixed => new FixedState(),
+            DefectStatus.Verified => new VerifiedState(),
+            _ => throw new InvalidOperationException()
+        };
 
-        public void SetState(IDefectState state)
-        {
-            currentState = state;
-        }
-
-        public void MarkInProgress()
-        {
-            currentState.MarkInProgress(this);
-        }
-
-        public void MarkFixed()
-        {
-
-        }
-
-        public void Verify()
-        {
-
-        }
-
-        public void Reopen()
-        {
-
-        }
+        public IDefectState GetState() => CurrentState;
+        public void SetState(IDefectState state) => Status = state.Status;
+        public void MarkInProgress() => CurrentState.MarkInProgress(this);
+        public void MarkFixed() => CurrentState.MarkFixed(this);
+        public void Verify() => CurrentState.Verify(this);
+        public void Reopen() => CurrentState.Reopen(this);
     }
 }
