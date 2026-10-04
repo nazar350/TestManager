@@ -27,7 +27,11 @@ namespace TestManager.Domain.Entities
             Status = ResultStatus.Untested;
             ExecutedAt = DateTime.UtcNow;
         }
-        public void AddDefect(Defect defect) => Defects.Add(defect);
+        public void AddDefect(Defect defect)
+        {
+            defect.ResultId = Id;
+            Defects.Add(defect);
+        }
         public ResultStatus GetStatus() => Status;
         public void SetStatus(ResultStatus status) => Status = status;
         public TestCase GetTestCase() => TestCase;

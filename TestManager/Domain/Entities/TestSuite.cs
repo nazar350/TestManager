@@ -10,25 +10,31 @@ namespace TestManager.Domain.Entities
 {
     public class TestSuite: ITestComponent
     {
-        private Guid Id { get; set; }
-        public string Name { get; private set; }
-        private string Description { get; set; }
-        private List<ITestComponent> Children = new List<ITestComponent>();
+        public Guid Id { get; private set; }
+        public string Name { get; private set; } = string.Empty;
+        public string Description { get; private set; } = string.Empty;
+        public Guid? ParentSuiteId { get; private set; }
+        public List<ITestComponent> Children { get; private set; } = new();
 
-        public void AddChild (ITestComponent component)
+        private TestSuite() { }
+
+        public TestSuite(string name, string description)
         {
-            
+            Id = Guid.NewGuid();
+            Name = name;
+            Description = description;
         }
 
-        public void RemoveChild(ITestComponent component)
+        public void AddChild(ITestComponent component)
         {
-
+            if (component is TestSuite suite) suite.ParentSuiteId = Id;
+            else if (component is TestCase testCase) testCase.SuiteId = Id;
+            Children.Add(component);
         }
 
-        public List<ITestComponent> GetChildren()
-        {
-            return Children;
-        }
+        public void RemoveChild(ITestComponent component) => Children.Remove(component);
+
+        public List<ITestComponent> GetChildren() => Children;
 
         public void Accept(IVisitor visitor)
         {
@@ -38,5 +44,7 @@ namespace TestManager.Domain.Entities
                 child.Accept(visitor);
             }
         }
+
+        public Guid GetId() => Id;
     }
 }

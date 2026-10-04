@@ -8,16 +8,28 @@ namespace TestManager.Domain.Entities
 {
     public class TestRun
     {
-        private Guid Id { get; set; }
-        private string Name { get; set; }
-        private string BuildVersion { get; set; }
-        private DateTime CreatedAt { get; set; }
-        private List<Result> results = new List<Result>();
+        public Guid Id { get; private set; }
+        public string Name { get; private set; } = string.Empty;
+        public string BuildVersion { get; private set; } = string.Empty;
+        public DateTime CreatedAt { get; private set; }
+        public Guid? AssignedTesterId { get; private set; }
+        public List<Result> Results { get; private set; } = new();
 
+        private TestRun() { }
 
-        public void AddResult (Result result)
+        public TestRun(string name, string buildVersion, Guid? assignedTesterId = null)
         {
-            results.Add (result);
+            Id = Guid.NewGuid();
+            Name = name;
+            BuildVersion = buildVersion;
+            CreatedAt = DateTime.UtcNow;
+            AssignedTesterId = assignedTesterId;
+        }
+
+        public void AddResult(Result result)
+        {
+            result.TestRunId = Id;
+            Results.Add(result);
         }
     }
 }

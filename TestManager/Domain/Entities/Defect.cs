@@ -14,12 +14,15 @@ namespace TestManager.Domain.Entities
         public string Description { get; private set; } = string.Empty;
         public Severity Severity { get; private set; }
         public DefectStatus Status { get; private set; }
-        public Guid ResultId { get; private set; }
+        public Guid ResultId { get; internal set; }
+        public Guid? ReportedByUserId { get; private set; }
+        public Guid? AssignedDeveloperId { get; private set; }
         public List<Attachment> Attachments { get; private set; } = new();
 
         private Defect() { }
 
-        public Defect(string title, string description, Severity severity, List<Attachment> attachments)
+        public Defect(string title, string description, Severity severity,
+            List<Attachment> attachments, Guid? reportedByUserId = null)
         {
             Id = Guid.NewGuid();
             Title = title;
@@ -27,7 +30,10 @@ namespace TestManager.Domain.Entities
             Severity = severity;
             Attachments = attachments;
             Status = DefectStatus.New;
+            ReportedByUserId = reportedByUserId;
         }
+
+        public void AssignDeveloper(Guid developerId) => AssignedDeveloperId = developerId;
 
         private IDefectState CurrentState => Status switch
         {
@@ -40,6 +46,7 @@ namespace TestManager.Domain.Entities
 
         public IDefectState GetState() => CurrentState;
         public void SetState(IDefectState state) => Status = state.Status;
+
         public void MarkInProgress() => CurrentState.MarkInProgress(this);
         public void MarkFixed() => CurrentState.MarkFixed(this);
         public void Verify() => CurrentState.Verify(this);
