@@ -8,8 +8,19 @@ namespace TestManager.Domain.Entities
 {
     public class User
     {
-        private Guid Id { get; set; }
-        private string Name { get; set; }
-        private UserRole Role { get; set; }
+        public Guid Id { get; private set; }
+        public string Name { get; private set; } = string.Empty;
+        public UserRole Role { get; private set; }
+
+        public User() { }
+
+        public User(string name, UserRole role)
+        {
+            Id = Guid.NewGuid();
+            Name = name;
+            Role = role;
+        }
+
+        public Guid GetId() => Id;
     }
 }

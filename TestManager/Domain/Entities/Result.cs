@@ -8,37 +8,30 @@ namespace TestManager.Domain.Entities
 {
     public class Result
     {
-        private Guid Id {  get; set; }
-        private ResultStatus Status { get; set; }
-        private string Comment { get; set; }
-        private TestCase TestCase { get; set; }
-        private DateTime ExecutedAt { get; set; }
-        private List<Defect> defects = new List<Defect>();
+        public Guid Id { get; private set; }
+        public ResultStatus Status { get; private set; }
+        public string Comment { get; private set; } = string.Empty;
+        public DateTime ExecutedAt { get; private set; }
+        public Guid TestCaseId { get; private set; }
+        public TestCase TestCase { get; private set; } = null!;
+        public Guid TestRunId { get; internal set; }
+        public List<Defect> Defects { get; private set; } = new();
+
+        private Result() { }
 
         public Result(TestCase testCase)
         {
             Id = Guid.NewGuid();
             TestCase = testCase;
-            defects = new List<Defect>();
+            TestCaseId = testCase.GetId();
+            Status = ResultStatus.Untested;
+            ExecutedAt = DateTime.UtcNow;
         }
-
+        public void AddDefect(Defect defect) => Defects.Add(defect);
+        public ResultStatus GetStatus() => Status;
+        public void SetStatus(ResultStatus status) => Status = status;
         public TestCase GetTestCase() => TestCase;
         public DateTime GetExecutedAt() => ExecutedAt;
-        public List<Defect> GetDefects() => defects;
-
-        public void AddDefect(Defect defect)
-        {
-            defects.Add(defect);
-        }
-
-        public ResultStatus GetStatus()
-        {
-            return Status;
-        }
-
-        public void SetStatus(ResultStatus status)
-        {
-            Status = status;
-        }
+        public List<Defect> GetDefects() => Defects;
     }
 }
