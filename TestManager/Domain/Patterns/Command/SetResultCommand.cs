@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.Command
+namespace TestManager.Domain.Patterns.Command
 {
     public class SetResultCommand : ICommand
     {

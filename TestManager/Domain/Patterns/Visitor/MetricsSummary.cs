@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TestManager.Patterns.Visitor
+namespace TestManager.Domain.Patterns.Visitor
 {
     public class MetricsSummary
     {

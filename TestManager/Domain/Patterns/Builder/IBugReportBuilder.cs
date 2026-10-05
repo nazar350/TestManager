@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.Builder
+namespace TestManager.Domain.Patterns.Builder
 {
     public interface IBugReportBuilder
     {

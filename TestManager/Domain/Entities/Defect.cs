@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TestManager.Patterns.State;
+using TestManager.Domain.Patterns.State;
 
 namespace TestManager.Domain.Entities
 {

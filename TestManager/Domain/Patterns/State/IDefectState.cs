@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.State
+namespace TestManager.Domain.Patterns.State
 {
     public interface IDefectState
     {

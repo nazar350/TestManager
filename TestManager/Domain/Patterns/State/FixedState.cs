@@ -5,24 +5,24 @@ using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.State
+namespace TestManager.Domain.Patterns.State
 {
-    internal class VerifiedState : IDefectState
+    internal class FixedState : IDefectState
     {
-        public DefectStatus Status => DefectStatus.Verified;
+        public DefectStatus Status => DefectStatus.Fixed;
         public void MarkInProgress(Defect defect)
         {
-            throw new InvalidOperationException("Дефект уже верифіковано");
+            throw new InvalidOperationException("Дефект уже виправлено, використай Reopen");
         }
 
         public void MarkFixed(Defect defect)
         {
-            throw new InvalidOperationException("Дефект і так verified");
+            throw new InvalidOperationException("Дефект і так у стані Fixed");
         }
 
         public void Verify(Defect defect)
         {
-            throw new InvalidOperationException("Дефект і так verified");
+            defect.SetState(new VerifiedState());
         }
 
         public void Reopen(Defect defect)

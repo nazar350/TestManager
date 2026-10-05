@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
-using TestManager.Patterns.State;
+using TestManager.Domain.Patterns.State;
 
-namespace TestManager.Patterns.Command
+namespace TestManager.Domain.Patterns.Command
 {
     public class ChangeDefectStatusCommand : ICommand
     {

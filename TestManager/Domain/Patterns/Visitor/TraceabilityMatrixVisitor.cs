@@ -5,9 +5,9 @@ using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.Visitor
+namespace TestManager.Domain.Patterns.Visitor
 {
-    internal class TraceabilityMatrixVisitor: IVisitor
+    public class TraceabilityMatrixVisitor: IVisitor
     {
         private readonly List<Result> allResults;
         private readonly List<Requirement> allRequirements;

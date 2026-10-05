@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.Visitor
+namespace TestManager.Domain.Patterns.Visitor
 {
     public interface IVisitor
     {

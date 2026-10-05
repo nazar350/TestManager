@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TestManager.Patterns.Command
+namespace TestManager.Domain.Patterns.Command
 {
     public interface ICommand
     {

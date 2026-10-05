@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TestManager.Domain.Entities;
+﻿using TestManager.Domain.Entities;
 
-namespace TestManager.Patterns.Visitor
+namespace TestManager.Domain.Patterns.Visitor
 {
-    internal class TraceabilityRow
+    public class TraceabilityRow
     {
         public Guid RequirementId { get; set; }
         public string RequirementTitle { get; set; }
