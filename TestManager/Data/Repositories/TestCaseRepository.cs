@@ -1,12 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.EntityFrameworkCore;
+using TestManager.Domain.Entities;
 
-namespace TestManager.Data.Repositories
+namespace TestManager.Data.Repositories;
+
+public class TestCaseRepository : Repository<TestCase>, ITestCaseRepository
 {
-    internal class TestCaseRepository
-    {
-    }
+    public TestCaseRepository(TestManagerDbContext context) : base(context) { }
+
+    public override async Task<TestCase?> GetByIdAsync(Guid id) =>
+        await Context.TestCases
+            .Include(c => c.Requirements)
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+    public async Task<List<TestCase>> GetBySuiteAsync(Guid suiteId) =>
+        await Context.TestCases
+            .Include(c => c.Requirements)
+            .Where(c => c.SuiteId == suiteId)
+            .ToListAsync();
 }
