@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using TestManager.Domain.Entities;
 
-namespace TestManager.Data.Repositories
+namespace TestManager.Data.Repositories;
+
+public class UserRepository : Repository<User>, IUserRepository
 {
-    internal class UserRepository
-    {
-    }
+    public UserRepository(TestManagerDbContext context) : base(context) { }
 }
