@@ -11,7 +11,7 @@ namespace TestManager.Data.Repositories
             Context = context;
         }
 
-        public async Task<T?> GetByIdAsync(Guid id) =>
+        public virtual async Task<T?> GetByIdAsync(Guid id) =>
             await Context.Set<T>().FindAsync(id);
 
         public async Task<List<T>> GetAllAsync() =>
