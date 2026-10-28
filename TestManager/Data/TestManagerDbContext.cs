@@ -18,6 +18,15 @@ namespace TestManager.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Requirement>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<TestSuite>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<TestCase>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<TestRun>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<Result>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<Defect>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<Attachment>().Property(x => x.Id).ValueGeneratedNever();
+            modelBuilder.Entity<User>().Property(x => x.Id).ValueGeneratedNever();
+
             modelBuilder.Entity<TestSuite>(e =>
             {
                 e.Ignore(s => s.Children);

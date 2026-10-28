@@ -28,9 +28,9 @@ namespace TestManager.Domain.Patterns.Visitor
         public void VisitCase(TestCase testCase)
         {
             var lastResult = allResults
-                .Where(r => r.GetTestCase() == testCase)
-                .OrderByDescending(r => r.GetExecutedAt())
-                .FirstOrDefault();
+            .Where(r => r.GetTestCase().GetId() == testCase.GetId())
+            .OrderByDescending(r => r.GetExecutedAt())
+            .FirstOrDefault();
 
             foreach (var requirement in testCase.GetRequirements())
             {

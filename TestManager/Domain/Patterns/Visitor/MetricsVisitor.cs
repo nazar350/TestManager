@@ -34,7 +34,7 @@ namespace TestManager.Domain.Patterns.Visitor
             }
 
             totalDefects += allResults
-                .Where(r => r.GetTestCase() == testCase)
+                .Where(r => r.GetTestCase().GetId() == testCase.GetId())
                 .Sum(r => r.GetDefects().Count);
         }
 
