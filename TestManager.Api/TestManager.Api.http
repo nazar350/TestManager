@@ -1,0 +1,13 @@
+@host = http://localhost:5091
+
+POST {{host}}/api/requirements
+Content-Type: application/json
+
+{
+  "title": "Інвентар",
+  "description": "Гравець може переміщати предмети"
+}
+
+###
+
+GET {{host}}/api/requirements
