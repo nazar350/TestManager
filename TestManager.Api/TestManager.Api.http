@@ -8,6 +8,52 @@ Content-Type: application/json
   "description": "Гравець може переміщати предмети"
 }
 
-###
 
 GET {{host}}/api/requirements
+
+### 1. Кореневий сьют
+POST {{host}}/api/suites
+Content-Type: application/json
+
+{ "name": "Інвентар", "description": "Тести інвентаря", "parentSuiteId": null }
+
+### 2. Підсьют (підстав id з відповіді №1)
+POST {{host}}/api/suites
+Content-Type: application/json
+
+{ "name": "Хотбар", "description": "Швидкі слоти", "parentSuiteId": "bc398310-4cdd-46b8-bc72-c1b178145391" }
+
+### 3. Кейс у підсьюті (id підсьюта з відповіді №2, id вимоги з GET /api/requirements)
+POST {{host}}/api/cases
+Content-Type: application/json
+
+{
+  "suiteId": "bafe7c84-cbe9-4cb6-bef7-5a18e7a1e0b7",
+  "title": "Перетягнути зілля у слот 1",
+  "steps": "1. Відкрити інвентар. 2. Перетягнути зілля у слот 1",
+  "expectedResult": "Зілля з'являється у слоті 1",
+  "requirementIds": ["4f84fdc3-5fd4-4eea-9e06-0baa4e928419"]
+}
+
+### 4. Дерево
+GET {{host}}/api/suites/bafe7c84-cbe9-4cb6-bef7-5a18e7a1e0b7/tree
+
+### 5. Кейс за Id
+GET {{host}}/api/cases/9747aba9-feef-4ae1-9bdf-e4009ce026de
+
+### 6. Створити прогін
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "name": "Смоук-тест інвентаря",
+  "buildVersion": "1.4.2",
+  "assignedTesterId": null,
+  "caseIds": ["9747aba9-feef-4ae1-9bdf-e4009ce026de"]
+}
+
+### 7. Список прогонів
+GET {{host}}/api/runs
+
+### 8. Результати прогону (підстав id прогону з відповіді 1)
+GET {{host}}/api/runs/ID_ПРОГОНУ/results

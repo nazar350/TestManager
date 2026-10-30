@@ -24,5 +24,6 @@ var app = builder.Build();
 app.MapRequirementEndpoints();
 app.MapSuiteEndpoints();
 app.MapCaseEndpoints();
+app.MapRunEndpoints();
 
 app.Run();
