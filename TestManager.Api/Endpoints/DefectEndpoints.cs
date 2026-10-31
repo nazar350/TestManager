@@ -132,6 +132,9 @@ public static class DefectEndpoints
             if (developer is null)
                 return Results.BadRequest($"User {request.DeveloperId} not found");
 
+            if (defect.Status == DefectStatus.Verified)
+                return Results.Conflict("Cannot assign a developer to a verified defect");
+
             if (developer.Role != UserRole.Developer)
                 return Results.BadRequest("Only a user with the Developer role can be assigned");
 
