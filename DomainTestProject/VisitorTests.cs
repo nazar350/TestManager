@@ -41,7 +41,6 @@ namespace DomainTestProject
                 new List<Requirement> { covered, uncovered1, uncovered2 });
             suite.Accept(visitor);
 
-            // Два кейси перевіряють одну вимогу з трьох: покрито 1/3, а не 100%
             Assert.That(visitor.GetMetrics().CoveragePercent, Is.EqualTo(100.0 / 3).Within(0.01));
         }
     }

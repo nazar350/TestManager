@@ -182,3 +182,20 @@ PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/assign
 Content-Type: application/json
 
 { "developerId": "7d22e7be-c0e9-4643-b3ff-509d34ab2460"}
+
+###______________________________________________________________###
+
+### 1. Вимога без жодного кейса
+POST {{host}}/api/requirements
+Content-Type: application/json
+
+{ "title": "Збереження гри", "description": "Гра зберігає прогрес" }
+
+### 2. Матриця простежуваності
+GET {{host}}/api/reports/traceability
+
+### 3. Метрики
+GET {{host}}/api/reports/metrics
+
+### 4. Метрики лише по гілці «Хотбар»
+GET {{host}}/api/reports/metrics?suiteId=bafe7c84-cbe9-4cb6-bef7-5a18e7a1e0b7
