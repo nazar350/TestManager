@@ -56,4 +56,19 @@ Content-Type: application/json
 GET {{host}}/api/runs
 
 ### 8. Результати прогону (підстав id прогону з відповіді 1)
-GET {{host}}/api/runs/ID_ПРОГОНУ/results
+GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
+
+### 1. Позначити Failed
+PATCH {{host}}/api/results/4e4fdf7c-4447-4cfd-acba-4c793d159b7f/status
+Content-Type: application/json
+
+{ "status": "Failed" }
+
+### 2. Перевірити в списку результатів
+GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
+
+### 3. Скасувати останню дію
+POST {{host}}/api/history/undo
+
+### 4. Знову перевірити, має бути Untested
+GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TestManager.Api.Endpoints;
 using TestManager.Data;
 using TestManager.Data.Repositories;
+using TestManager.Domain.Patterns.Command;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddScoped<ITestRunRepository, TestRunRepository>();
 builder.Services.AddScoped<IResultRepository, ResultRepository>();
 builder.Services.AddScoped<IDefectRepository, DefectRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddSingleton<CommandHistory>();
 
 var app = builder.Build();
 
@@ -25,5 +27,6 @@ app.MapRequirementEndpoints();
 app.MapSuiteEndpoints();
 app.MapCaseEndpoints();
 app.MapRunEndpoints();
+app.MapResultEndpoints();
 
 app.Run();

@@ -8,21 +8,29 @@ namespace TestManager.Domain.Patterns.Command
 {
     public class CommandHistory
     {
-        private readonly List<ICommand> history = new List<ICommand>();
+        private readonly List<ICommand> history = new();
+        private readonly object sync = new();
 
         public void ExecuteCommand(ICommand command)
         {
-            command.Execute();
-            history.Add(command);
+            lock (sync)
+            {
+                command.Execute();
+                history.Add(command);
+            }
         }
 
-        public void UndoLast()
+        public ICommand? UndoLast()
         {
-            if (history.Count == 0) return;
+            lock (sync)
+            {
+                if (history.Count == 0) return null;
 
-            var last = history[^1];
-            last.Undo();
-            history.RemoveAt(history.Count - 1);
+                var last = history[^1];
+                last.Undo();
+                history.RemoveAt(history.Count - 1);
+                return last;
+            }
         }
     }
 }

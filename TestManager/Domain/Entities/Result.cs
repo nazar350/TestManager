@@ -33,7 +33,18 @@ namespace TestManager.Domain.Entities
             Defects.Add(defect);
         }
         public ResultStatus GetStatus() => Status;
-        public void SetStatus(ResultStatus status) => Status = status;
+        public void SetStatus(ResultStatus status)
+        {
+            Status = status;
+            ExecutedAt = DateTime.UtcNow;
+        }
+
+        public void Restore(ResultStatus status, DateTime executedAt)
+        {
+            Status = status;
+            ExecutedAt = executedAt;
+        }
+
         public TestCase GetTestCase() => TestCase;
         public DateTime GetExecutedAt() => ExecutedAt;
         public List<Defect> GetDefects() => Defects;

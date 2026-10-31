@@ -12,6 +12,7 @@ namespace TestManager.Domain.Patterns.Command
         private readonly Result result;
         private readonly ResultStatus newStatus;
         private ResultStatus previousStatus;
+        private DateTime previousExecutedAt;
 
         public SetResultCommand(Result result, ResultStatus newStatus)
         {
@@ -22,12 +23,11 @@ namespace TestManager.Domain.Patterns.Command
         public void Execute()
         {
             previousStatus = result.GetStatus();
+            previousExecutedAt = result.GetExecutedAt();
             result.SetStatus(newStatus);
         }
 
-        public void Undo()
-        {
-            result.SetStatus(previousStatus);
-        }
+        public void Undo() => result.Restore(previousStatus, previousExecutedAt);
+        public Result Target => result;
     }
 }
