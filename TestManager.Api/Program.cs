@@ -28,6 +28,7 @@ app.MapResultEndpoints();
 app.MapDefectEndpoints();
 app.MapSuiteEndpoints();
 app.MapCaseEndpoints();
+app.MapUserEndpoints();
 app.MapRunEndpoints();
 
 

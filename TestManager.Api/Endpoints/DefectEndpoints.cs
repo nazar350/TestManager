@@ -117,6 +117,29 @@ public static class DefectEndpoints
             await defects.SaveChangesAsync();
             return Results.Ok(ToSummary(defect));
         });
+
+        app.MapPatch("/api/defects/{id:guid}/assign", async (
+            Guid id,
+            AssignDeveloperRequest request,
+            IDefectRepository defects,
+            IUserRepository users) =>
+        {
+            var defect = await defects.GetByIdAsync(id);
+            if (defect is null)
+                return Results.NotFound();
+
+            var developer = await users.GetByIdAsync(request.DeveloperId);
+            if (developer is null)
+                return Results.BadRequest($"User {request.DeveloperId} not found");
+
+            if (developer.Role != UserRole.Developer)
+                return Results.BadRequest("Only a user with the Developer role can be assigned");
+
+            defect.AssignDeveloper(developer.Id);
+            await defects.SaveChangesAsync();
+
+            return Results.Ok(ToSummary(defect));
+        });
     }
 
     private static DefectResponse ToResponse(Defect d) => new(

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TestManager.Domain.Entities;
+﻿using TestManager.Domain.Entities;
 using TestManager.Domain.Patterns.State;
 
 namespace TestManager.Domain.Patterns.Command

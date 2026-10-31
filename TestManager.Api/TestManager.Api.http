@@ -11,6 +11,7 @@ Content-Type: application/json
 
 GET {{host}}/api/requirements
 
+###______________________________________________________________###
 ### 1. Кореневий сьют
 POST {{host}}/api/suites
 Content-Type: application/json
@@ -58,6 +59,7 @@ GET {{host}}/api/runs
 ### 8. Результати прогону (підстав id прогону з відповіді 1)
 GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
 
+###______________________________________________________________###
 ### 1. Позначити Failed
 PATCH {{host}}/api/results/4e4fdf7c-4447-4cfd-acba-4c793d159b7f/status
 Content-Type: application/json
@@ -73,6 +75,7 @@ POST {{host}}/api/history/undo
 ### 4. Знову перевірити, має бути Untested
 GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
 
+###______________________________________________________________###
 ### 1. Створити дефект
 POST {{host}}/api/results/4e4fdf7c-4447-4cfd-acba-4c793d159b7f/defects
 Content-Type: application/json
@@ -93,6 +96,8 @@ GET {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7
 ### 3. Результат прогону
 GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
 
+
+###______________________________________________________________###
 ### 1. Недозволений перехід New ? Fixed (очікуємо 409)
 PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/status
 Content-Type: application/json
@@ -125,3 +130,35 @@ Content-Type: application/json
 
 ### 7. Список за станом
 GET {{host}}/api/defects?status=Verified
+
+###______________________________________________________________###
+
+### 1. Створити тестувальника
+POST {{host}}/api/users
+Content-Type: application/json
+
+{ "name": "Ірина (QA)", "role": "Tester" }
+
+### 2. Створити розробника
+POST {{host}}/api/users
+Content-Type: application/json
+
+{ "name": "Андрій (Dev)", "role": "Developer" }
+
+### 3. Список розробників
+GET {{host}}/api/users?role=Developer
+
+### 4. Призначити розробника (id дефекту твій, id розробника з відповіді 2)
+PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/assign
+Content-Type: application/json
+
+{ "developerId": "ID_РОЗРОБНИКА" }
+
+### 5. Спробувати призначити тестувальника (очікуємо 400)
+PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/assign
+Content-Type: application/json
+
+{ "developerId": "ID_ТЕСТУВАЛЬНИКА" }
+
+### 6. Перевірити дефект
+GET {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7
