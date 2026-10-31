@@ -21,3 +21,13 @@ public record DefectResponse(
     Guid? ReportedByUserId,
     Guid? AssignedDeveloperId,
     List<AttachmentResponse> Attachments);
+
+public record SetDefectStatusRequest(string Action);
+
+public record DefectSummaryResponse(
+    Guid Id,
+    string Title,
+    string Severity,
+    string Status,
+    Guid ResultId,
+    Guid? AssignedDeveloperId);

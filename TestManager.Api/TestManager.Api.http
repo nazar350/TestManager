@@ -88,7 +88,40 @@ Content-Type: application/json
 }
 
 ### 2. Переглянути дефект (id з відповіді 1)
-GET {{host}}/api/defects/ID_ДЕФЕКТУ
+GET {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7
 
 ### 3. Результат прогону
 GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
+
+### 1. Недозволений перехід New ? Fixed (очікуємо 409)
+PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/status
+Content-Type: application/json
+
+{ "action": "Fixed" }
+
+### 2. New ? InProgress
+PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/status
+Content-Type: application/json
+
+{ "action": "InProgress" }
+
+### 3. InProgress ? Fixed
+PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/status
+Content-Type: application/json
+
+{ "action": "Fixed" }
+
+### 4. Скасувати останню дію (має повернути InProgress)
+POST {{host}}/api/history/undo
+
+### 5. Перевірити
+GET {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7
+
+### 6. Fixed ? Verified (спочатку повтори запит 3)
+PATCH {{host}}/api/defects/01b60107-99ed-4d99-8757-8a71ae0fa8c7/status
+Content-Type: application/json
+
+{ "action": "Verified" }
+
+### 7. Список за станом
+GET {{host}}/api/defects?status=Verified

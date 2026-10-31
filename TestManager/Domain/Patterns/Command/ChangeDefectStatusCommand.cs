@@ -30,5 +30,7 @@ namespace TestManager.Domain.Patterns.Command
         {
             defect.SetState(previousState);
         }
+
+        public Defect Target => defect;
     }
 }

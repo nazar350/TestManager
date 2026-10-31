@@ -32,17 +32,23 @@ public static class ResultEndpoints
         });
 
         app.MapPost("/api/history/undo", async (
-            CommandHistory history,
-            IResultRepository results) =>
+        CommandHistory history,
+        IResultRepository results,
+        IDefectRepository defects) =>
         {
             var undone = history.UndoLast();
             if (undone is null)
                 return Results.NotFound("Nothing to undo");
 
-            if (undone is SetResultCommand command)
+            if (undone is SetResultCommand setResult)
             {
-                results.Update(command.Target);
+                results.Update(setResult.Target);
                 await results.SaveChangesAsync();
+            }
+            else if (undone is ChangeDefectStatusCommand changeDefect)
+            {
+                defects.Update(changeDefect.Target);
+                await defects.SaveChangesAsync();
             }
 
             return Results.Ok(new { undone = undone.GetType().Name });

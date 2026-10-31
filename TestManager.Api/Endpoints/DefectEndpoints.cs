@@ -2,6 +2,7 @@
 using TestManager.Data.Repositories;
 using TestManager.Domain.Entities;
 using TestManager.Domain.Patterns.Builder;
+using TestManager.Domain.Patterns.Command;
 // + using: TestManager.Domain.Entities і namespace Builder-а (Ctrl+. підкаже)
 
 namespace TestManager.Api.Endpoints;
@@ -65,6 +66,57 @@ public static class DefectEndpoints
             var defect = await defects.GetByIdAsync(id);
             return defect is null ? Results.NotFound() : Results.Ok(ToResponse(defect));
         });
+
+        app.MapGet("/api/defects", async (string? status, IDefectRepository defects) =>
+        {
+            var all = await defects.GetAllAsync();
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                if (!Enum.TryParse<DefectStatus>(status, ignoreCase: true, out var filter)
+                    || !Enum.IsDefined(filter))
+                    return Results.BadRequest("Status must be: New, InProgress, Fixed or Verified");
+
+                all = all.Where(d => d.Status == filter).ToList();
+            }
+
+            return Results.Ok(all.Select(ToSummary));
+        });
+
+        app.MapPatch("/api/defects/{id:guid}/status", async (
+            Guid id,
+            SetDefectStatusRequest request,
+            IDefectRepository defects,
+            CommandHistory history) =>
+        {
+            var defect = await defects.GetByIdAsync(id);
+            if (defect is null)
+                return Results.NotFound();
+
+            Action<Defect>? transition = request.Action?.Trim().ToLowerInvariant() switch
+            {
+                "inprogress" => d => d.MarkInProgress(),
+                "fixed" => d => d.MarkFixed(),
+                "verified" => d => d.Verify(),
+                "reopen" => d => d.Reopen(),
+                _ => null
+            };
+
+            if (transition is null)
+                return Results.BadRequest("Action must be: InProgress, Fixed, Verified or Reopen");
+
+            try
+            {
+                history.ExecuteCommand(new ChangeDefectStatusCommand(defect, transition));
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.Conflict(ex.Message);   // State не дозволив цей перехід
+            }
+
+            await defects.SaveChangesAsync();
+            return Results.Ok(ToSummary(defect));
+        });
     }
 
     private static DefectResponse ToResponse(Defect d) => new(
@@ -73,4 +125,8 @@ public static class DefectEndpoints
         d.Attachments
             .Select(a => new AttachmentResponse(a.Id, a.Type.ToString(), a.Data))
             .ToList());
+
+    private static DefectSummaryResponse ToSummary(Defect d) => new(
+        d.Id, d.Title, d.Severity.ToString(), d.Status.ToString(),
+        d.ResultId, d.AssignedDeveloperId);
 }
