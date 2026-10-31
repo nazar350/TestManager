@@ -1,0 +1,32 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TestManager.App.ViewModels"
+             xmlns:models="using:TestManager.App.Models"
+             x:Class="TestManager.App.Views.RequirementsView"
+             x:DataType="vm:RequirementsViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+    <TextBlock Text="Вимоги" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+    <StackPanel Grid.Row="1" Spacing="6" Margin="0,0,0,12">
+      <TextBlock Text="Назва"/>
+      <TextBox Text="{Binding NewTitle}"/>
+      <TextBlock Text="Опис"/>
+      <TextBox Text="{Binding NewDescription}"/>
+      <Button Content="Додати" Command="{Binding AddCommand}"/>
+    </StackPanel>
+
+    <ListBox Grid.Row="2" ItemsSource="{Binding Items}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="models:RequirementResponse">
+          <StackPanel Margin="0,4">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Description}" Opacity="0.7"/>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Margin="0,8,0,0"/>
+  </Grid>
+</UserControl>
