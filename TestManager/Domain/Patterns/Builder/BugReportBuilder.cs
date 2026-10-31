@@ -13,6 +13,7 @@ namespace TestManager.Domain.Patterns.Builder
         private string description;
         private Severity severity;
         private List<Attachment> attachments = new List<Attachment>();
+        private Guid? reportedByUserId;
 
         public IBugReportBuilder SetTitle(string title)
         {
@@ -50,9 +51,15 @@ namespace TestManager.Domain.Patterns.Builder
             return this;
         }
 
+        public IBugReportBuilder SetReportedBy(Guid userId)
+        {
+            reportedByUserId = userId;
+            return this;
+        }
+
         public Defect GetResult()
         {
-            return new Defect(title, description, severity, attachments);
+            return new Defect(title, description, severity, attachments, reportedByUserId);
         }
     }
 }

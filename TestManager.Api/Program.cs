@@ -24,9 +24,11 @@ builder.Services.AddSingleton<CommandHistory>();
 var app = builder.Build();
 
 app.MapRequirementEndpoints();
+app.MapResultEndpoints();
+app.MapDefectEndpoints();
 app.MapSuiteEndpoints();
 app.MapCaseEndpoints();
 app.MapRunEndpoints();
-app.MapResultEndpoints();
+
 
 app.Run();

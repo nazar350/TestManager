@@ -15,6 +15,7 @@ namespace TestManager.Domain.Patterns.Builder
         IBugReportBuilder AttachScreenshot(string path);
         IBugReportBuilder AttachLog(string path);
         IBugReportBuilder SetCoordinates(string coordinates);
+        IBugReportBuilder SetReportedBy(Guid userId);
         Defect GetResult();
     }
 }

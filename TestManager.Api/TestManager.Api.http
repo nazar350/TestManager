@@ -72,3 +72,23 @@ POST {{host}}/api/history/undo
 
 ### 4. Знову перевірити, має бути Untested
 GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
+
+### 1. Створити дефект
+POST {{host}}/api/results/4e4fdf7c-4447-4cfd-acba-4c793d159b7f/defects
+Content-Type: application/json
+
+{
+  "title": "Зілля не потрапляє у слот 1",
+  "description": "Після перетягування зілля повертається в інвентар",
+  "severity": "High",
+  "screenshotPaths": ["C:\\screens\\potion.png"],
+  "logPaths": ["C:\\logs\\session.log"],
+  "coordinates": "x=10;y=20;z=5",
+  "reportedByUserId": null
+}
+
+### 2. Переглянути дефект (id з відповіді 1)
+GET {{host}}/api/defects/ID_ДЕФЕКТУ
+
+### 3. Результат прогону
+GET {{host}}/api/runs/cf5f1ce4-1e5d-40dc-aa73-38484eb1eadd/results
