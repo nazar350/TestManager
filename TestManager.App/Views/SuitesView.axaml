@@ -1,0 +1,65 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TestManager.App.ViewModels"
+             xmlns:models="using:TestManager.App.Models"
+             x:Class="TestManager.App.Views.SuitesView"
+             x:DataType="vm:SuitesViewModel">
+
+  <Grid ColumnDefinitions="*,380" Margin="16">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="0,0,16,0">
+      <TextBlock Text="Сьюти й кейси" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+      <TreeView Grid.Row="1" ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedNode}">
+        <TreeView.Styles>
+          <Style Selector="TreeViewItem">
+            <Setter Property="IsExpanded" Value="True"/>
+          </Style>
+        </TreeView.Styles>
+        <TreeView.ItemTemplate>
+          <TreeDataTemplate x:DataType="models:TreeNodeResponse" ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Display}"/>
+          </TreeDataTemplate>
+        </TreeView.ItemTemplate>
+      </TreeView>
+
+      <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+        <Button Content="Оновити" Command="{Binding LoadCommand}"/>
+        <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Новий сьют" FontWeight="SemiBold"/>
+        <TextBlock Text="Назва"/>
+        <TextBox Text="{Binding NewSuiteName}"/>
+        <TextBlock Text="Опис"/>
+        <TextBox Text="{Binding NewSuiteDescription}"/>
+        <Button Content="Додати кореневий сьют" Command="{Binding AddRootSuiteCommand}"/>
+        <Button Content="Додати підсьют у вибраний" Command="{Binding AddChildSuiteCommand}"/>
+
+        <Separator Margin="0,10"/>
+
+        <TextBlock Text="Новий кейс (у вибраний сьют)" FontWeight="SemiBold"/>
+        <TextBlock Text="Назва"/>
+        <TextBox Text="{Binding NewCaseTitle}"/>
+        <TextBlock Text="Кроки"/>
+        <TextBox AcceptsReturn="True" Height="80" Text="{Binding NewCaseSteps}"/>
+        <TextBlock Text="Очікуваний результат"/>
+        <TextBox Text="{Binding NewCaseExpected}"/>
+
+        <TextBlock Text="Вимоги, які перевіряє кейс:"/>
+        <ItemsControl ItemsSource="{Binding Requirements}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SelectableRequirement">
+              <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Display}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button Content="Додати кейс" Command="{Binding AddCaseCommand}"/>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
