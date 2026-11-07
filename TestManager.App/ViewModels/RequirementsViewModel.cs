@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using TestManager.App.Models;
@@ -12,10 +14,17 @@ public partial class RequirementsViewModel : ViewModelBase
 {
     private readonly ApiClient api;
 
-    public ObservableCollection<RequirementResponse> Items { get; } = new();
+    public ObservableCollection<TileViewModel> Tiles { get; } = new();
 
+    [ObservableProperty] private bool isAdding;
     [ObservableProperty] private string newTitle = string.Empty;
     [ObservableProperty] private string newDescription = string.Empty;
+
+    [ObservableProperty] private bool isShowingDetails;
+    [ObservableProperty] private string detailTitle = string.Empty;
+    [ObservableProperty] private string detailDescription = string.Empty;
+    [ObservableProperty] private string detailCases = string.Empty;
+
     [ObservableProperty] private string statusMessage = string.Empty;
 
     public RequirementsViewModel(ApiClient api)
@@ -24,26 +33,73 @@ public partial class RequirementsViewModel : ViewModelBase
         _ = LoadAsync();
     }
 
+    private static string Describe(HttpRequestException ex) =>
+        ex.StatusCode is null ? "Не вдалося підключитися до Api. Чи запущений він?" : ex.Message;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
         try
         {
             var items = await api.GetRequirementsAsync();
-            Items.Clear();
-            foreach (var item in items)
-                Items.Add(item);
 
-            StatusMessage = $"Вимог: {Items.Count}";
+            Tiles.Clear();
+            foreach (var item in items)
+            {
+                Tiles.Add(new TileViewModel(
+                    item.Title, item.Description, false, true,
+                    () => _ = ShowDetailsAsync(item)));
+            }
+
+            Tiles.Add(new TileViewModel("+", "Додати вимогу", true, true, ShowAddForm));
+            StatusMessage = $"Вимог: {items.Count}";
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
-            StatusMessage = "Не вдалося підключитися до Api. Чи запущений він?";
+            StatusMessage = Describe(ex);
         }
     }
 
+    private async Task ShowDetailsAsync(RequirementResponse requirement)
+    {
+        try
+        {
+            var rows = await api.GetTraceabilityAsync();
+            var cases = rows
+                .Where(r => r.RequirementId == requirement.Id && r.TestCaseId is not null)
+                .Select(r => $"• {r.TestCaseTitle} (останній результат: {r.LastStatus ?? "ще не виконувався"})")
+                .ToList();
+
+            IsAdding = false;
+            DetailTitle = requirement.Title;
+            DetailDescription = requirement.Description;
+            DetailCases = cases.Count == 0
+                ? "Жоден кейс поки не перевіряє цю вимогу"
+                : string.Join(Environment.NewLine, cases);
+            IsShowingDetails = true;
+        }
+        catch (HttpRequestException ex)
+        {
+            StatusMessage = Describe(ex);
+        }
+    }
+
+    private void ShowAddForm()
+    {
+        IsShowingDetails = false;
+        IsAdding = true;
+        StatusMessage = string.Empty;
+    }
+
     [RelayCommand]
-    private async Task AddAsync()
+    private void CancelForm()
+    {
+        IsAdding = false;
+        IsShowingDetails = false;
+    }
+
+    [RelayCommand]
+    private async Task CreateRequirementAsync()
     {
         if (string.IsNullOrWhiteSpace(NewTitle))
         {
@@ -53,17 +109,17 @@ public partial class RequirementsViewModel : ViewModelBase
 
         try
         {
-            var created = await api.CreateRequirementAsync(NewTitle.Trim(), NewDescription.Trim());
-            if (created is not null)
-                Items.Add(created);
+            await api.CreateRequirementAsync(NewTitle.Trim(), NewDescription.Trim());
 
             NewTitle = string.Empty;
             NewDescription = string.Empty;
-            StatusMessage = $"Вимог: {Items.Count}";
+            IsAdding = false;
+
+            await LoadAsync();
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
-            StatusMessage = "Не вдалося зберегти: Api недоступний";
+            StatusMessage = Describe(ex);
         }
     }
 }

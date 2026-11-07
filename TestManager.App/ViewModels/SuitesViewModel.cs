@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net.Http;
@@ -26,11 +27,19 @@ public partial class SelectableRequirement : ObservableObject
 public partial class SuitesViewModel : ViewModelBase
 {
     private readonly ApiClient api;
+    private List<SuiteResponse> allSuites = new();
 
-    public ObservableCollection<TreeNodeResponse> Roots { get; } = new();
+    public ObservableCollection<TileViewModel> SuiteTiles { get; } = new();
+    public ObservableCollection<TileViewModel> CaseTiles { get; } = new();
     public ObservableCollection<SelectableRequirement> Requirements { get; } = new();
 
-    [ObservableProperty] private TreeNodeResponse? selectedNode;
+    [ObservableProperty] private SuiteResponse? currentSuite;
+    [ObservableProperty] private bool isInsideSuite;
+    [ObservableProperty] private string breadcrumb = "Усі сьюти";
+    [ObservableProperty] private string suitesHeader = "Сьюти";
+
+    [ObservableProperty] private bool isAddingSuite;
+    [ObservableProperty] private bool isAddingCase;
 
     [ObservableProperty] private string newSuiteName = string.Empty;
     [ObservableProperty] private string newSuiteDescription = string.Empty;
@@ -40,6 +49,12 @@ public partial class SuitesViewModel : ViewModelBase
     [ObservableProperty] private string newCaseExpected = string.Empty;
 
     [ObservableProperty] private string statusMessage = string.Empty;
+
+    [ObservableProperty] private bool isShowingCaseDetails;
+    [ObservableProperty] private string caseDetailTitle = string.Empty;
+    [ObservableProperty] private string caseDetailSteps = string.Empty;
+    [ObservableProperty] private string caseDetailExpected = string.Empty;
+    [ObservableProperty] private string caseDetailRequirements = string.Empty;
 
     public SuitesViewModel(ApiClient api)
     {
@@ -60,7 +75,7 @@ public partial class SuitesViewModel : ViewModelBase
             foreach (var requirement in requirements)
                 Requirements.Add(new SelectableRequirement(requirement));
 
-            await ReloadTreeAsync();
+            await RefreshAsync();
         }
         catch (HttpRequestException ex)
         {
@@ -68,37 +83,139 @@ public partial class SuitesViewModel : ViewModelBase
         }
     }
 
-    private async Task ReloadTreeAsync()
+    // Перезавантажує сьюти з Api і перебудовує поточний екран
+    private async Task RefreshAsync()
     {
-        var suites = await api.GetSuitesAsync();
-        Roots.Clear();
+        allSuites = await api.GetSuitesAsync();
 
-        foreach (var root in suites.Where(s => s.ParentSuiteId is null))
-        {
-            var tree = await api.GetTreeAsync(root.Id);
-            if (tree is not null)
-                Roots.Add(tree);
-        }
+        if (CurrentSuite is not null)
+            CurrentSuite = allSuites.FirstOrDefault(s => s.Id == CurrentSuite.Id);
 
-        StatusMessage = $"Кореневих сьютів: {Roots.Count}";
+        UpdateHeader();
+        BuildSuiteTiles();
+        await BuildCaseTilesAsync();
     }
 
-    [RelayCommand]
-    private async Task AddRootSuiteAsync() => await CreateSuiteAsync(null);
-
-    [RelayCommand]
-    private async Task AddChildSuiteAsync()
+    private void UpdateHeader()
     {
-        if (SelectedNode is not { Type: "suite" } parent)
+        IsInsideSuite = CurrentSuite is not null;
+        SuitesHeader = CurrentSuite is null ? "Сьюти" : "Підсьюти";
+
+        var names = new List<string>();
+        var current = CurrentSuite;
+        while (current is not null)
         {
-            StatusMessage = "Оберіть у дереві сьют, до якого додати підсьют";
+            names.Insert(0, current.Name);
+            var parentId = current.ParentSuiteId;
+            current = allSuites.FirstOrDefault(s => s.Id == parentId);
+        }
+
+        Breadcrumb = string.Join("  ›  ", new[] { "Усі сьюти" }.Concat(names));
+    }
+
+    private void BuildSuiteTiles()
+    {
+        SuiteTiles.Clear();
+
+        var parentId = CurrentSuite?.Id;
+        foreach (var suite in allSuites.Where(s => s.ParentSuiteId == parentId))
+        {
+            SuiteTiles.Add(new TileViewModel(
+                suite.Name, suite.Description, false, true,
+                () => _ = OpenSuiteAsync(suite)));
+        }
+
+        SuiteTiles.Add(new TileViewModel("+", "Додати сьют", true, true, ShowAddSuiteForm));
+    }
+
+    private async Task BuildCaseTilesAsync()
+    {
+        CaseTiles.Clear();
+        if (CurrentSuite is null)
             return;
+
+        var tree = await api.GetTreeAsync(CurrentSuite.Id);
+        var cases = tree?.Children.Where(c => c.Type == "case")
+                    ?? Enumerable.Empty<TreeNodeResponse>();
+
+        foreach (var testCase in cases)
+        {
+            var caseId = testCase.Id;
+            CaseTiles.Add(new TileViewModel(
+                testCase.Name, string.Empty, false, true,
+                () => _ = ShowCaseDetailsAsync(caseId)));
         }
 
-        await CreateSuiteAsync(parent.Id);
+        CaseTiles.Add(new TileViewModel("+", "Додати кейс", true, true, ShowAddCaseForm));
     }
 
-    private async Task CreateSuiteAsync(Guid? parentId)
+    private async Task OpenSuiteAsync(SuiteResponse suite)
+    {
+        try
+        {
+            CurrentSuite = suite;
+            HideForms();
+            UpdateHeader();
+            BuildSuiteTiles();
+            await BuildCaseTilesAsync();
+            StatusMessage = string.Empty;
+        }
+        catch (HttpRequestException ex)
+        {
+            StatusMessage = Describe(ex);
+        }
+    }
+
+    [RelayCommand]
+    private async Task GoBackAsync()
+    {
+        if (CurrentSuite is null)
+            return;
+
+        var parentId = CurrentSuite.ParentSuiteId;
+        CurrentSuite = allSuites.FirstOrDefault(s => s.Id == parentId);
+
+        HideForms();
+        UpdateHeader();
+        BuildSuiteTiles();
+
+        try
+        {
+            await BuildCaseTilesAsync();
+            StatusMessage = string.Empty;
+        }
+        catch (HttpRequestException ex)
+        {
+            StatusMessage = Describe(ex);
+        }
+    }
+
+    private void ShowAddSuiteForm()
+    {
+        HideForms();
+        IsAddingSuite = true;
+        StatusMessage = string.Empty;
+    }
+
+    private void ShowAddCaseForm()
+    {
+        HideForms();
+        IsAddingCase = true;
+        StatusMessage = string.Empty;
+    }
+
+    private void HideForms()
+    {
+        IsAddingSuite = false;
+        IsAddingCase = false;
+        IsShowingCaseDetails = false;
+    }
+
+    [RelayCommand]
+    private void CancelForm() => HideForms();
+
+    [RelayCommand]
+    private async Task CreateSuiteAsync()
     {
         if (string.IsNullOrWhiteSpace(NewSuiteName))
         {
@@ -108,10 +225,14 @@ public partial class SuitesViewModel : ViewModelBase
 
         try
         {
-            await api.CreateSuiteAsync(NewSuiteName.Trim(), NewSuiteDescription.Trim(), parentId);
+            await api.CreateSuiteAsync(NewSuiteName.Trim(), NewSuiteDescription.Trim(), CurrentSuite?.Id);
+
             NewSuiteName = string.Empty;
             NewSuiteDescription = string.Empty;
-            await ReloadTreeAsync();
+            HideForms();
+
+            await RefreshAsync();
+            StatusMessage = "Сьют створено";
         }
         catch (HttpRequestException ex)
         {
@@ -120,13 +241,10 @@ public partial class SuitesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task AddCaseAsync()
+    private async Task CreateCaseAsync()
     {
-        if (SelectedNode is not { Type: "suite" } suite)
-        {
-            StatusMessage = "Оберіть у дереві сьют, до якого додати кейс";
+        if (CurrentSuite is null)
             return;
-        }
 
         if (string.IsNullOrWhiteSpace(NewCaseTitle))
         {
@@ -142,7 +260,7 @@ public partial class SuitesViewModel : ViewModelBase
         try
         {
             await api.CreateCaseAsync(new CreateCaseRequest(
-                suite.Id,
+                CurrentSuite.Id,
                 NewCaseTitle.Trim(),
                 NewCaseSteps.Trim(),
                 NewCaseExpected.Trim(),
@@ -153,12 +271,41 @@ public partial class SuitesViewModel : ViewModelBase
             NewCaseExpected = string.Empty;
             foreach (var requirement in Requirements)
                 requirement.IsSelected = false;
+            HideForms();
 
-            await ReloadTreeAsync();
+            await RefreshAsync();
+            StatusMessage = "Кейс створено";
         }
         catch (HttpRequestException ex)
         {
             StatusMessage = Describe(ex);
         }
     }
+
+    private async Task ShowCaseDetailsAsync(Guid caseId)
+    {
+        try
+        {
+            var testCase = await api.GetCaseAsync(caseId);
+            if (testCase is null)
+                return;
+
+            HideForms();
+            CaseDetailTitle = testCase.Title;
+            CaseDetailSteps = testCase.Steps;
+            CaseDetailExpected = testCase.ExpectedResult;
+            CaseDetailRequirements = testCase.Requirements.Count == 0
+                ? "Кейс не прив'язано до жодної вимоги"
+                : string.Join(Environment.NewLine,
+                    testCase.Requirements.Select(r => $"• {r.Title} — {r.Description}"));
+            IsShowingCaseDetails = true;
+        }
+        catch (HttpRequestException ex)
+        {
+            StatusMessage = Describe(ex);
+        }
+    }
+
+    [RelayCommand]
+    private void CloseDetails() => IsShowingCaseDetails = false;
 }

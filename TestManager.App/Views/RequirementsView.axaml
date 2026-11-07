@@ -1,32 +1,65 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TestManager.App.ViewModels"
-             xmlns:models="using:TestManager.App.Models"
              x:Class="TestManager.App.Views.RequirementsView"
              x:DataType="vm:RequirementsViewModel">
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
-    <TextBlock Text="Вимоги" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+      <WrapPanel/>
+    </ItemsPanelTemplate>
 
-    <StackPanel Grid.Row="1" Spacing="6" Margin="0,0,0,12">
-      <TextBlock Text="Назва"/>
-      <TextBox Text="{Binding NewTitle}"/>
-      <TextBlock Text="Опис"/>
-      <TextBox Text="{Binding NewDescription}"/>
-      <Button Content="Додати" Command="{Binding AddCommand}"/>
-    </StackPanel>
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:TileViewModel">
+      <Button Classes="tile"
+              Classes.add="{Binding IsAddTile}"
+              Command="{Binding ClickCommand}"
+              IsHitTestVisible="{Binding IsClickable}">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.8" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
 
-    <ListBox Grid.Row="2" ItemsSource="{Binding Items}">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="models:RequirementResponse">
-          <StackPanel Margin="0,4">
-            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-            <TextBlock Text="{Binding Description}" Opacity="0.7"/>
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="14">
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Вимоги" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Content="Оновити" Command="{Binding LoadCommand}"/>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Tiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"/>
+
+      <Border Classes="panel" IsVisible="{Binding IsShowingDetails}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding DetailTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding DetailDescription}" TextWrapping="Wrap"/>
+          <TextBlock Text="Кейси, що перевіряють вимогу" Opacity="0.7" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding DetailCases}" TextWrapping="Wrap"/>
+          <Button Content="Закрити" Command="{Binding CancelFormCommand}"
+                  HorizontalAlignment="Left" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="panel" IsVisible="{Binding IsAdding}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Нова вимога" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="Назва"/>
+          <TextBox Text="{Binding NewTitle}"/>
+          <TextBlock Text="Опис"/>
+          <TextBox Text="{Binding NewDescription}"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Створити" Command="{Binding CreateRequirementCommand}"/>
+            <Button Content="Скасувати" Command="{Binding CancelFormCommand}"/>
           </StackPanel>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+        </StackPanel>
+      </Border>
 
-    <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Margin="0,8,0,0"/>
-  </Grid>
+      <TextBlock Text="{Binding StatusMessage}"/>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

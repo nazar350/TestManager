@@ -56,4 +56,11 @@ public class ApiClient
         await EnsureSuccessAsync(response);
         return await response.Content.ReadFromJsonAsync<CaseResponse>();
     }
+
+    public async Task<CaseResponse?> GetCaseAsync(Guid id) =>
+    await http.GetFromJsonAsync<CaseResponse>($"api/cases/{id}");
+
+    public async Task<List<TraceabilityRowResponse>> GetTraceabilityAsync() =>
+        await http.GetFromJsonAsync<List<TraceabilityRowResponse>>("api/reports/traceability")
+        ?? new List<TraceabilityRowResponse>();
 }

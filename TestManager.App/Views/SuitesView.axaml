@@ -1,65 +1,105 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TestManager.App.ViewModels"
-             xmlns:models="using:TestManager.App.Models"
              x:Class="TestManager.App.Views.SuitesView"
              x:DataType="vm:SuitesViewModel">
 
-  <Grid ColumnDefinitions="*,380" Margin="16">
+ 
 
-    <Grid RowDefinitions="Auto,*,Auto" Margin="0,0,16,0">
-      <TextBlock Text="Сьюти й кейси" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+      <WrapPanel/>
+    </ItemsPanelTemplate>
 
-      <TreeView Grid.Row="1" ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedNode}">
-        <TreeView.Styles>
-          <Style Selector="TreeViewItem">
-            <Setter Property="IsExpanded" Value="True"/>
-          </Style>
-        </TreeView.Styles>
-        <TreeView.ItemTemplate>
-          <TreeDataTemplate x:DataType="models:TreeNodeResponse" ItemsSource="{Binding Children}">
-            <TextBlock Text="{Binding Display}"/>
-          </TreeDataTemplate>
-        </TreeView.ItemTemplate>
-      </TreeView>
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:TileViewModel">
+      <Button Classes="tile"
+              Classes.add="{Binding IsAddTile}"
+              Command="{Binding ClickCommand}"
+              IsHitTestVisible="{Binding IsClickable}">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.8" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
 
-      <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" Margin="0,8,0,0">
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="14">
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="← Назад" Command="{Binding GoBackCommand}" IsVisible="{Binding IsInsideSuite}"/>
+        <TextBlock Text="{Binding Breadcrumb}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
         <Button Content="Оновити" Command="{Binding LoadCommand}"/>
-        <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
       </StackPanel>
-    </Grid>
 
-    <ScrollViewer Grid.Column="1">
-      <StackPanel Spacing="6">
-        <TextBlock Text="Новий сьют" FontWeight="SemiBold"/>
-        <TextBlock Text="Назва"/>
-        <TextBox Text="{Binding NewSuiteName}"/>
-        <TextBlock Text="Опис"/>
-        <TextBox Text="{Binding NewSuiteDescription}"/>
-        <Button Content="Додати кореневий сьют" Command="{Binding AddRootSuiteCommand}"/>
-        <Button Content="Додати підсьют у вибраний" Command="{Binding AddChildSuiteCommand}"/>
+      <TextBlock Text="{Binding SuitesHeader}" FontSize="16" Opacity="0.85"/>
+      <ItemsControl ItemsSource="{Binding SuiteTiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"/>
 
-        <Separator Margin="0,10"/>
+      <Border Classes="panel" IsVisible="{Binding IsAddingSuite}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Новий сьют" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="Назва"/>
+          <TextBox Text="{Binding NewSuiteName}"/>
+          <TextBlock Text="Опис"/>
+          <TextBox Text="{Binding NewSuiteDescription}"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Створити" Command="{Binding CreateSuiteCommand}"/>
+            <Button Content="Скасувати" Command="{Binding CancelFormCommand}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
 
-        <TextBlock Text="Новий кейс (у вибраний сьют)" FontWeight="SemiBold"/>
-        <TextBlock Text="Назва"/>
-        <TextBox Text="{Binding NewCaseTitle}"/>
-        <TextBlock Text="Кроки"/>
-        <TextBox AcceptsReturn="True" Height="80" Text="{Binding NewCaseSteps}"/>
-        <TextBlock Text="Очікуваний результат"/>
-        <TextBox Text="{Binding NewCaseExpected}"/>
+      <StackPanel Spacing="14" IsVisible="{Binding IsInsideSuite}">
+        <TextBlock Text="Кейси" FontSize="16" Opacity="0.85"/>
+        <ItemsControl ItemsSource="{Binding CaseTiles}"
+                      ItemsPanel="{StaticResource WrapPanelTemplate}"
+                      ItemTemplate="{StaticResource TileTemplate}"/>
 
-        <TextBlock Text="Вимоги, які перевіряє кейс:"/>
-        <ItemsControl ItemsSource="{Binding Requirements}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:SelectableRequirement">
-              <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Display}"/>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <Border Classes="panel" IsVisible="{Binding IsShowingCaseDetails}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding CaseDetailTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="Кроки" Opacity="0.7"/>
+            <TextBlock Text="{Binding CaseDetailSteps}" TextWrapping="Wrap"/>
+            <TextBlock Text="Очікуваний результат" Opacity="0.7" Margin="0,6,0,0"/>
+            <TextBlock Text="{Binding CaseDetailExpected}" TextWrapping="Wrap"/>
+            <TextBlock Text="Вимоги, які перевіряє кейс" Opacity="0.7" Margin="0,6,0,0"/>
+            <TextBlock Text="{Binding CaseDetailRequirements}" TextWrapping="Wrap"/>
+            <Button Content="Закрити" Command="{Binding CloseDetailsCommand}"
+                    HorizontalAlignment="Left" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
 
-        <Button Content="Додати кейс" Command="{Binding AddCaseCommand}"/>
+        <Border Classes="panel" IsVisible="{Binding IsAddingCase}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Новий кейс" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="Назва"/>
+            <TextBox Text="{Binding NewCaseTitle}"/>
+            <TextBlock Text="Кроки"/>
+            <TextBox AcceptsReturn="True" Height="80" Text="{Binding NewCaseSteps}"/>
+            <TextBlock Text="Очікуваний результат"/>
+            <TextBox Text="{Binding NewCaseExpected}"/>
+
+            <TextBlock Text="Вимоги, які перевіряє кейс:" Margin="0,6,0,0"/>
+            <ItemsControl ItemsSource="{Binding Requirements}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SelectableRequirement">
+                  <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Display}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <Button Content="Створити" Command="{Binding CreateCaseCommand}"/>
+              <Button Content="Скасувати" Command="{Binding CancelFormCommand}"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
       </StackPanel>
-    </ScrollViewer>
-  </Grid>
+
+      <TextBlock Text="{Binding StatusMessage}"/>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>
