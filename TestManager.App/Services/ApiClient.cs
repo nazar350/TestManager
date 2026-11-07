@@ -97,4 +97,11 @@ public class ApiClient
         var body = await response.Content.ReadFromJsonAsync<UndoResponse>();
         return body?.Undone ?? string.Empty;
     }
+
+    public async Task<DefectResponse?> CreateDefectAsync(Guid resultId, CreateDefectRequest request)
+    {
+        var response = await http.PostAsJsonAsync($"api/results/{resultId}/defects", request);
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<DefectResponse>();
+    }
 }

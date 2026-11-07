@@ -35,6 +35,8 @@ public partial class RunsViewModel : ViewModelBase
     public ObservableCollection<TileViewModel> ResultTiles { get; } = new();
     public ObservableCollection<SelectableCase> CaseChoices { get; } = new();
 
+    public string[] SeverityOptions { get; } = { "Low", "Medium", "High", "Critical" };
+
     [ObservableProperty] private RunResponse? currentRun;
     [ObservableProperty] private bool isInsideRun;
     [ObservableProperty] private string breadcrumb = "Усі прогони";
@@ -48,6 +50,14 @@ public partial class RunsViewModel : ViewModelBase
     [ObservableProperty] private string resultStatusText = string.Empty;
     [ObservableProperty] private string resultSteps = string.Empty;
     [ObservableProperty] private string resultExpected = string.Empty;
+
+    [ObservableProperty] private bool isReportingBug;
+    [ObservableProperty] private string bugTitle = string.Empty;
+    [ObservableProperty] private string bugDescription = string.Empty;
+    [ObservableProperty] private string selectedSeverity = "Medium";
+    [ObservableProperty] private string bugScreenshotPath = string.Empty;
+    [ObservableProperty] private string bugLogPath = string.Empty;
+    [ObservableProperty] private string bugCoordinates = string.Empty;
 
     [ObservableProperty] private string statusMessage = string.Empty;
 
@@ -170,6 +180,7 @@ public partial class RunsViewModel : ViewModelBase
             ResultExpected = testCase?.ExpectedResult ?? string.Empty;
 
             IsAddingRun = false;
+            IsReportingBug = false;
             IsShowingResultDetails = true;
         }
         catch (HttpRequestException ex)
@@ -179,7 +190,11 @@ public partial class RunsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void CloseResultDetails() => IsShowingResultDetails = false;
+    private void CloseResultDetails()
+    {
+        IsShowingResultDetails = false;
+        IsReportingBug = false;
+    }
 
     [RelayCommand]
     private Task MarkPassedAsync() => SetStatusAsync("Passed");
@@ -303,6 +318,65 @@ public partial class RunsViewModel : ViewModelBase
 
             await LoadAsync();
             StatusMessage = "Прогін створено";
+        }
+        catch (HttpRequestException ex)
+        {
+            StatusMessage = Describe(ex);
+        }
+    }
+
+    [RelayCommand]
+    private void StartBugReport()
+    {
+        if (selectedResult is null)
+            return;
+
+        // Форма заповнюється даними кейса, щоб тестувальник не друкував їх удруге
+        BugTitle = ResultCaseTitle;
+        BugDescription =
+            $"Кроки:{Environment.NewLine}{ResultSteps}{Environment.NewLine}{Environment.NewLine}" +
+            $"Очікувалось: {ResultExpected}{Environment.NewLine}{Environment.NewLine}" +
+            "Фактично: ";
+        SelectedSeverity = "Medium";
+        BugScreenshotPath = string.Empty;
+        BugLogPath = string.Empty;
+        BugCoordinates = string.Empty;
+
+        IsReportingBug = true;
+    }
+
+    [RelayCommand]
+    private void CancelBugReport() => IsReportingBug = false;
+
+    [RelayCommand]
+    private async Task SubmitBugReportAsync()
+    {
+        if (selectedResult is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(BugTitle))
+        {
+            StatusMessage = "Введіть назву дефекту";
+            return;
+        }
+
+        try
+        {
+            var request = new CreateDefectRequest(
+                BugTitle.Trim(),
+                BugDescription.Trim(),
+                SelectedSeverity,
+                string.IsNullOrWhiteSpace(BugScreenshotPath) ? null : new List<string> { BugScreenshotPath.Trim() },
+                string.IsNullOrWhiteSpace(BugLogPath) ? null : new List<string> { BugLogPath.Trim() },
+                string.IsNullOrWhiteSpace(BugCoordinates) ? null : BugCoordinates.Trim(),
+                null);
+
+            await api.CreateDefectAsync(selectedResult.Id, request);
+
+            IsReportingBug = false;
+            IsShowingResultDetails = false;
+            await ReloadResultsAsync();
+            StatusMessage = "Дефект створено, кейс позначено як проваленийFailed";
         }
         catch (HttpRequestException ex)
         {
