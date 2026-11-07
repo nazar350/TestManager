@@ -1,0 +1,91 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TestManager.App.ViewModels"
+             x:Class="TestManager.App.Views.RunsView"
+             x:DataType="vm:RunsViewModel">
+
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+      <WrapPanel/>
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:TileViewModel">
+      <Button Classes="tile"
+              Classes.add="{Binding IsAddTile}"
+              Classes.passed="{Binding IsPassed}"
+              Classes.failed="{Binding IsFailed}"
+              Classes.blocked="{Binding IsBlocked}"
+              Command="{Binding ClickCommand}"
+              IsHitTestVisible="{Binding IsClickable}">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="14">
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="← Назад" Command="{Binding GoBackCommand}" IsVisible="{Binding IsInsideRun}"/>
+        <TextBlock Text="{Binding Breadcrumb}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Content="Оновити" Command="{Binding LoadCommand}"/>
+        <Button Content="↶ Скасувати останню дію" Command="{Binding UndoCommand}" IsVisible="{Binding IsInsideRun}"/>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding RunTiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"
+                    IsVisible="{Binding !IsInsideRun}"/>
+
+      <ItemsControl ItemsSource="{Binding ResultTiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"
+                    IsVisible="{Binding IsInsideRun}"/>
+
+      <Border Classes="panel" IsVisible="{Binding IsShowingResultDetails}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding ResultCaseTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding ResultStatusText, StringFormat='Статус: {0}'}"/>
+          <TextBlock Text="Кроки" Opacity="0.7" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding ResultSteps}" TextWrapping="Wrap"/>
+          <TextBlock Text="Очікуваний результат" Opacity="0.7" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding ResultExpected}" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+            <Button Content="Пройдено" Command="{Binding MarkPassedCommand}"/>
+            <Button Content="Заблоковано" Command="{Binding MarkBlockedCommand}"/>
+            <Button Content="Закрити" Command="{Binding CloseResultDetailsCommand}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="panel" IsVisible="{Binding IsAddingRun}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Новий прогін" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="Назва"/>
+          <TextBox Text="{Binding NewRunName}"/>
+          <TextBlock Text="Версія білда"/>
+          <TextBox Text="{Binding NewRunBuild}"/>
+          <TextBlock Text="Кейси прогону:" Margin="0,6,0,0"/>
+          <ScrollViewer MaxHeight="200">
+            <ItemsControl ItemsSource="{Binding CaseChoices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SelectableCase">
+                  <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Display}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Створити" Command="{Binding CreateRunCommand}"/>
+            <Button Content="Скасувати" Command="{Binding CancelRunFormCommand}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding StatusMessage}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

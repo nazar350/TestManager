@@ -51,7 +51,26 @@
     <Style Selector="Button.tile.add:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#40FFFFFF"/>
     </Style>
+    <Style Selector="Button.tile.passed">
+      <Setter Property="Background" Value="#2E8B57"/>
+    </Style>
+    <Style Selector="Button.tile.passed:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#3AA56A"/>
+    </Style>
 
+    <Style Selector="Button.tile.failed">
+      <Setter Property="Background" Value="#B83A2E"/>
+    </Style>
+    <Style Selector="Button.tile.failed:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#CF5045"/>
+    </Style>
+
+    <Style Selector="Button.tile.blocked">
+      <Setter Property="Background" Value="#B7791F"/>
+    </Style>
+    <Style Selector="Button.tile.blocked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#CF8E2B"/>
+    </Style>
     <Style Selector="Border.panel">
       <Setter Property="Background" Value="#2A4F8F"/>
       <Setter Property="CornerRadius" Value="14"/>
@@ -65,6 +84,9 @@
     </TabItem>
     <TabItem Header="Сьюти й кейси">
       <views:SuitesView DataContext="{Binding Suites}"/>
+    </TabItem>
+    <TabItem Header="Прогони">
+      <views:RunsView DataContext="{Binding Runs}"/>
     </TabItem>
   </TabControl>
 </Window>

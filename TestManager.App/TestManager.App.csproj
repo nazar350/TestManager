@@ -30,4 +30,10 @@
   <ItemGroup>
     <None Include="D:\KPI\TDS\TestManager\TestManager.App\.editorconfig" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Views\RunsView.axaml.cs">
+      <DependentUpon>RunsView.axaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
 </Project>

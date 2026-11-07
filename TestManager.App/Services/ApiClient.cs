@@ -63,4 +63,38 @@ public class ApiClient
     public async Task<List<TraceabilityRowResponse>> GetTraceabilityAsync() =>
         await http.GetFromJsonAsync<List<TraceabilityRowResponse>>("api/reports/traceability")
         ?? new List<TraceabilityRowResponse>();
+
+    // Прогони й результати
+    public async Task<List<RunResponse>> GetRunsAsync() =>
+        await http.GetFromJsonAsync<List<RunResponse>>("api/runs")
+        ?? new List<RunResponse>();
+
+    public async Task<RunResponse?> CreateRunAsync(CreateRunRequest request)
+    {
+        var response = await http.PostAsJsonAsync("api/runs", request);
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<RunResponse>();
+    }
+
+    public async Task<List<ResultResponse>> GetRunResultsAsync(Guid runId) =>
+        await http.GetFromJsonAsync<List<ResultResponse>>($"api/runs/{runId}/results")
+        ?? new List<ResultResponse>();
+
+    public async Task SetResultStatusAsync(Guid resultId, string status)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Patch, $"api/results/{resultId}/status")
+        {
+            Content = JsonContent.Create(new SetResultStatusRequest(status))
+        };
+        var response = await http.SendAsync(request);
+        await EnsureSuccessAsync(response);
+    }
+
+    public async Task<string> UndoAsync()
+    {
+        var response = await http.PostAsync("api/history/undo", null);
+        await EnsureSuccessAsync(response);
+        var body = await response.Content.ReadFromJsonAsync<UndoResponse>();
+        return body?.Undone ?? string.Empty;
+    }
 }

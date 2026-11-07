@@ -12,6 +12,12 @@ public class TileViewModel
     public bool IsClickable { get; }
     public ICommand ClickCommand { get; }
 
+    // Кольорові плитки
+    public string Status { get; init; } = string.Empty;
+    public bool IsPassed => Status == "Passed";
+    public bool IsFailed => Status == "Failed";
+    public bool IsBlocked => Status == "Blocked";
+
     public TileViewModel(string title, string subtitle, bool isAddTile, bool isClickable, Action onClick)
     {
         Title = title;
