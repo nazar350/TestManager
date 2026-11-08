@@ -88,5 +88,11 @@
     <TabItem Header="Прогони">
       <views:RunsView DataContext="{Binding Runs}"/>
     </TabItem>
+    <TabItem Header="Дефекти">
+      <views:DefectsView DataContext="{Binding Defects}"/>
+    </TabItem>
+    <TabItem Header="Звіти">
+      <views:ReportsView DataContext="{Binding Reports}"/>
+    </TabItem>
   </TabControl>
 </Window>

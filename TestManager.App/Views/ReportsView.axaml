@@ -1,0 +1,77 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TestManager.App.ViewModels"
+             x:Class="TestManager.App.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="#2A4F8F"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style Selector="Border.row.gap">
+      <Setter Property="Background" Value="#7A2E2E"/>
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+      <WrapPanel/>
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:TileViewModel">
+      <Button Classes="tile"
+              Classes.passed="{Binding IsPassed}"
+              Classes.failed="{Binding IsFailed}"
+              IsHitTestVisible="{Binding IsClickable}">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="14">
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Звіти" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Content="Оновити" Command="{Binding LoadCommand}"/>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding MetricTiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"/>
+
+      <TextBlock Text="Матриця простежуваності: вимога → кейс → результат → дефекти"
+                 FontSize="16" Opacity="0.85"/>
+
+      <Grid ColumnDefinitions="240,260,140,*" Margin="12,0">
+        <TextBlock Grid.Column="0" Text="Вимога" Opacity="0.7"/>
+        <TextBlock Grid.Column="1" Text="Кейс" Opacity="0.7"/>
+        <TextBlock Grid.Column="2" Text="Результат" Opacity="0.7"/>
+        <TextBlock Grid.Column="3" Text="Дефекти" Opacity="0.7"/>
+      </Grid>
+
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MatrixRowViewModel">
+            <Border Classes="row" Classes.gap="{Binding IsGap}">
+              <Grid ColumnDefinitions="240,260,140,*">
+                <TextBlock Grid.Column="0" Text="{Binding Requirement}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding TestCase}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="2" Text="{Binding Result}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="3" Text="{Binding Defects}" TextWrapping="Wrap"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{Binding StatusMessage}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

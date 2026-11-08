@@ -114,4 +114,44 @@ public class ApiClient
         var response = await http.DeleteAsync(url);
         await EnsureSuccessAsync(response);
     }
+
+    // Дефекти й користувачі
+    public async Task<List<DefectSummaryResponse>> GetDefectsAsync(string? status = null)
+    {
+        var url = string.IsNullOrWhiteSpace(status) ? "api/defects" : $"api/defects?status={status}";
+        return await http.GetFromJsonAsync<List<DefectSummaryResponse>>(url)
+               ?? new List<DefectSummaryResponse>();
+    }
+
+    public async Task<DefectResponse?> GetDefectAsync(Guid id) =>
+        await http.GetFromJsonAsync<DefectResponse>($"api/defects/{id}");
+
+    public async Task SetDefectStatusAsync(Guid id, string action)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Patch, $"api/defects/{id}/status")
+        {
+            Content = JsonContent.Create(new SetDefectStatusRequest(action))
+        };
+        var response = await http.SendAsync(request);
+        await EnsureSuccessAsync(response);
+    }
+
+    public async Task AssignDeveloperAsync(Guid defectId, Guid developerId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Patch, $"api/defects/{defectId}/assign")
+        {
+            Content = JsonContent.Create(new AssignDeveloperRequest(developerId))
+        };
+        var response = await http.SendAsync(request);
+        await EnsureSuccessAsync(response);
+    }
+
+    public async Task<List<UserResponse>> GetUsersAsync(string? role = null)
+    {
+        var url = string.IsNullOrWhiteSpace(role) ? "api/users" : $"api/users?role={role}";
+        return await http.GetFromJsonAsync<List<UserResponse>>(url) ?? new List<UserResponse>();
+    }
+
+    public async Task<MetricsResponse?> GetMetricsAsync() =>
+    await http.GetFromJsonAsync<MetricsResponse>("api/reports/metrics");
 }

@@ -1,0 +1,86 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TestManager.App.ViewModels"
+             xmlns:models="using:TestManager.App.Models"
+             x:Class="TestManager.App.Views.DefectsView"
+             x:DataType="vm:DefectsViewModel">
+
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+      <WrapPanel/>
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:TileViewModel">
+      <Button Classes="tile"
+              Classes.add="{Binding IsAddTile}"
+              Classes.passed="{Binding IsPassed}"
+              Classes.failed="{Binding IsFailed}"
+              Classes.blocked="{Binding IsBlocked}"
+              Command="{Binding ClickCommand}"
+              IsHitTestVisible="{Binding IsClickable}">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="14">
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Дефекти" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <ComboBox ItemsSource="{Binding FilterOptions}"
+                  SelectedItem="{Binding SelectedFilter}"
+                  Width="180"/>
+        <Button Content="Оновити" Command="{Binding LoadCommand}"/>
+        <Button Content="↶ Скасувати останню дію" Command="{Binding UndoCommand}"/>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding DefectTiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"/>
+
+      <Border Classes="panel" IsVisible="{Binding IsShowingDetails}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding DetailTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding DetailInfo}" Opacity="0.85" TextWrapping="Wrap"/>
+
+          <TextBlock Text="Опис" Opacity="0.7" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding DetailDescription}" TextWrapping="Wrap"/>
+
+          <TextBlock Text="Вкладення" Opacity="0.7" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding DetailAttachments}" TextWrapping="Wrap"/>
+
+          <TextBlock Text="Змінити стан" Opacity="0.7" Margin="0,8,0,0"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="В роботу" Command="{Binding MarkInProgressCommand}"/>
+            <Button Content="Виправлено" Command="{Binding MarkFixedCommand}"/>
+            <Button Content="Верифікувати" Command="{Binding VerifyCommand}"/>
+            <Button Content="Перевідкрити" Command="{Binding ReopenCommand}"/>
+          </StackPanel>
+
+          <TextBlock Text="Призначити розробника" Opacity="0.7" Margin="0,8,0,0"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox ItemsSource="{Binding Developers}"
+                      SelectedItem="{Binding SelectedDeveloper}"
+                      Width="240">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:UserResponse">
+                  <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Content="Призначити" Command="{Binding AssignDeveloperCommand}"/>
+          </StackPanel>
+
+          <Button Content="Закрити" Command="{Binding CloseDetailsCommand}"
+                  HorizontalAlignment="Left" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
