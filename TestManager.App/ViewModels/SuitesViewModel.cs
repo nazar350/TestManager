@@ -50,11 +50,19 @@ public partial class SuitesViewModel : ViewModelBase
 
     [ObservableProperty] private string statusMessage = string.Empty;
 
+    [ObservableProperty] private bool isConfirmingDelete;
+    [ObservableProperty] private string deleteConfirmText = string.Empty;
+
     [ObservableProperty] private bool isShowingCaseDetails;
     [ObservableProperty] private string caseDetailTitle = string.Empty;
     [ObservableProperty] private string caseDetailSteps = string.Empty;
     [ObservableProperty] private string caseDetailExpected = string.Empty;
     [ObservableProperty] private string caseDetailRequirements = string.Empty;
+
+    private Guid? selectedCaseId;
+    private Func<Task>? pendingDelete;
+
+    
 
     public SuitesViewModel(ApiClient api)
     {
@@ -291,6 +299,7 @@ public partial class SuitesViewModel : ViewModelBase
                 return;
 
             HideForms();
+            selectedCaseId = caseId;
             CaseDetailTitle = testCase.Title;
             CaseDetailSteps = testCase.Steps;
             CaseDetailExpected = testCase.ExpectedResult;
@@ -308,4 +317,80 @@ public partial class SuitesViewModel : ViewModelBase
 
     [RelayCommand]
     private void CloseDetails() => IsShowingCaseDetails = false;
+
+    private void AskDelete(string text, Func<Task> action)
+    {
+        pendingDelete = action;
+        DeleteConfirmText = text;
+        IsConfirmingDelete = true;
+    }
+
+    [RelayCommand]
+    private async Task ConfirmDeleteAsync()
+    {
+        var action = pendingDelete;
+        pendingDelete = null;
+        IsConfirmingDelete = false;
+
+        if (action is not null)
+            await action();
+    }
+
+    [RelayCommand]
+    private void CancelDelete()
+    {
+        pendingDelete = null;
+        IsConfirmingDelete = false;
+    }
+
+    [RelayCommand]
+    private void DeleteCurrentSuite()
+    {
+        if (CurrentSuite is null)
+            return;
+
+        var suite = CurrentSuite;
+        AskDelete($"Видалити сьют «{suite.Name}» разом з підсьютами й кейсами?", async () =>
+        {
+            try
+            {
+                await api.DeleteSuiteAsync(suite.Id);
+
+                allSuites = await api.GetSuitesAsync();
+                CurrentSuite = allSuites.FirstOrDefault(s => s.Id == suite.ParentSuiteId);
+
+                HideForms();
+                UpdateHeader();
+                BuildSuiteTiles();
+                await BuildCaseTilesAsync();
+                StatusMessage = "Сьют видалено";
+            }
+            catch (HttpRequestException ex)
+            {
+                StatusMessage = Describe(ex);
+            }
+        });
+    }
+
+    [RelayCommand]
+    private void DeleteSelectedCase()
+    {
+        if (selectedCaseId is not Guid caseId)
+            return;
+
+        AskDelete($"Видалити кейс «{CaseDetailTitle}»?", async () =>
+        {
+            try
+            {
+                await api.DeleteCaseAsync(caseId);
+                HideForms();
+                await RefreshAsync();
+                StatusMessage = "Кейс видалено";
+            }
+            catch (HttpRequestException ex)
+            {
+                StatusMessage = Describe(ex);
+            }
+        });
+    }
 }

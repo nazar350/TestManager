@@ -34,5 +34,17 @@ public static class RequirementEndpoints
             return Results.Created($"/api/requirements/{requirement.Id}",
                 new RequirementResponse(requirement.Id, requirement.Title, requirement.Description));
         });
+
+        group.MapDelete("/{id:guid}", async (Guid id, IRequirementRepository repo) =>
+        {
+            var requirement = await repo.GetByIdAsync(id);
+            if (requirement is null)
+                return Results.NotFound();
+
+            repo.Delete(requirement);
+            await repo.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
     }
 }

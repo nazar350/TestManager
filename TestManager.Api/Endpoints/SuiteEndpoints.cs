@@ -50,6 +50,43 @@ public static class SuiteEndpoints
                 return Results.NotFound();
             }
         });
+
+        group.MapDelete("/{id:guid}", async (
+            Guid id,
+            ITestSuiteRepository suites,
+            IResultRepository results) =>
+        {
+            var suite = await suites.GetByIdAsync(id);
+            if (suite is null)
+                return Results.NotFound();
+
+            var tree = await suites.GetTreeAsync(id);
+            var caseIds = new HashSet<Guid>();
+            CollectCaseIds(tree, caseIds);
+
+            var hasHistory = (await results.GetAllAsync()).Any(r => caseIds.Contains(r.TestCaseId));
+            if (hasHistory)
+                return Results.Conflict("У сьюті є кейси з історією виконання, тому його не можна видалити");
+
+            suites.Delete(suite);   // підсьюти й кейси видалить база каскадом
+            await suites.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
+    }
+
+    private static void CollectCaseIds(ITestComponent node, HashSet<Guid> ids)
+    {
+        switch (node)
+        {
+            case TestCase testCase:
+                ids.Add(testCase.Id);
+                break;
+            case TestSuite suite:
+                foreach (var child in suite.GetChildren())
+                    CollectCaseIds(child, ids);
+                break;
+        }
     }
 
     private static TreeNodeResponse ToNode(ITestComponent component) => component switch

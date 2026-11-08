@@ -104,4 +104,14 @@ public class ApiClient
         await EnsureSuccessAsync(response);
         return await response.Content.ReadFromJsonAsync<DefectResponse>();
     }
+
+    public async Task DeleteRequirementAsync(Guid id) => await DeleteAsync($"api/requirements/{id}");
+    public async Task DeleteSuiteAsync(Guid id) => await DeleteAsync($"api/suites/{id}");
+    public async Task DeleteCaseAsync(Guid id) => await DeleteAsync($"api/cases/{id}");
+
+    private async Task DeleteAsync(string url)
+    {
+        var response = await http.DeleteAsync(url);
+        await EnsureSuccessAsync(response);
+    }
 }

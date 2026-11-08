@@ -27,6 +27,12 @@ public partial class RequirementsViewModel : ViewModelBase
 
     [ObservableProperty] private string statusMessage = string.Empty;
 
+    [ObservableProperty] private bool isConfirmingDelete;
+    [ObservableProperty] private string deleteConfirmText = string.Empty;
+
+    private RequirementResponse? selectedRequirement;
+    private Func<Task>? pendingDelete;
+
     public RequirementsViewModel(ApiClient api)
     {
         this.api = api;
@@ -76,6 +82,7 @@ public partial class RequirementsViewModel : ViewModelBase
             DetailCases = cases.Count == 0
                 ? "Жоден кейс поки не перевіряє цю вимогу"
                 : string.Join(Environment.NewLine, cases);
+            selectedRequirement = requirement;
             IsShowingDetails = true;
         }
         catch (HttpRequestException ex)
@@ -121,5 +128,54 @@ public partial class RequirementsViewModel : ViewModelBase
         {
             StatusMessage = Describe(ex);
         }
+
+
+    }
+    private void AskDelete(string text, Func<Task> action)
+    {
+        pendingDelete = action;
+        DeleteConfirmText = text;
+        IsConfirmingDelete = true;
+    }
+
+    [RelayCommand]
+    private async Task ConfirmDeleteAsync()
+    {
+        var action = pendingDelete;
+        pendingDelete = null;
+        IsConfirmingDelete = false;
+
+        if (action is not null)
+            await action();
+    }
+
+    [RelayCommand]
+    private void CancelDelete()
+    {
+        pendingDelete = null;
+        IsConfirmingDelete = false;
+    }
+
+    [RelayCommand]
+    private void DeleteRequirement()
+    {
+        if (selectedRequirement is null)
+            return;
+
+        var requirement = selectedRequirement;
+        AskDelete($"Видалити вимогу «{requirement.Title}»? Зв'язки з кейсами буде прибрано.", async () =>
+        {
+            try
+            {
+                await api.DeleteRequirementAsync(requirement.Id);
+                IsShowingDetails = false;
+                await LoadAsync();
+                StatusMessage = "Вимогу видалено";
+            }
+            catch (HttpRequestException ex)
+            {
+                StatusMessage = Describe(ex);
+            }
+        });
     }
 }

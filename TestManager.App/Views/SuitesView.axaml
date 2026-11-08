@@ -28,10 +28,22 @@
     <StackPanel Margin="20" Spacing="14">
 
       <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="Видалити цей сьют" Command="{Binding DeleteCurrentSuiteCommand}"
+        IsVisible="{Binding IsInsideSuite}"/>
         <Button Content="← Назад" Command="{Binding GoBackCommand}" IsVisible="{Binding IsInsideSuite}"/>
         <TextBlock Text="{Binding Breadcrumb}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
         <Button Content="Оновити" Command="{Binding LoadCommand}"/>
       </StackPanel>
+
+      <Border Classes="panel" IsVisible="{Binding IsConfirmingDelete}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding DeleteConfirmText}" TextWrapping="Wrap"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Так, видалити" Command="{Binding ConfirmDeleteCommand}"/>
+            <Button Content="Скасувати" Command="{Binding CancelDeleteCommand}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
 
       <TextBlock Text="{Binding SuitesHeader}" FontSize="16" Opacity="0.85"/>
       <ItemsControl ItemsSource="{Binding SuiteTiles}"
@@ -69,6 +81,7 @@
             <TextBlock Text="{Binding CaseDetailRequirements}" TextWrapping="Wrap"/>
             <Button Content="Закрити" Command="{Binding CloseDetailsCommand}"
                     HorizontalAlignment="Left" Margin="0,8,0,0"/>
+            <Button Content="Видалити кейс" Command="{Binding DeleteSelectedCaseCommand}"/>
           </StackPanel>
         </Border>
 

@@ -44,6 +44,25 @@ public static class CaseEndpoints
 
             return Results.Created($"/api/cases/{testCase.Id}", ToResponse(testCase));
         });
+
+        group.MapDelete("/{id:guid}", async (
+            Guid id,
+            ITestCaseRepository cases,
+            IResultRepository results) =>
+        {
+            var testCase = await cases.GetByIdAsync(id);
+            if (testCase is null)
+                return Results.NotFound();
+
+            var hasHistory = (await results.GetAllAsync()).Any(r => r.TestCaseId == id);
+            if (hasHistory)
+                return Results.Conflict("Кейс має історію виконання, тому його не можна видалити");
+
+            cases.Delete(testCase);
+            await cases.SaveChangesAsync();
+
+            return Results.NoContent();
+        });
     }
 
     private static CaseResponse ToResponse(TestCase c) => new(
