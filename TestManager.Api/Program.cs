@@ -3,6 +3,7 @@ using TestManager.Api.Endpoints;
 using TestManager.Data;
 using TestManager.Data.Repositories;
 using TestManager.Domain.Patterns.Command;
+using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,25 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddSingleton<CommandHistory>();
 
 var app = builder.Build();
+if (int.TryParse(builder.Configuration["parent-pid"], out var parentPid))
+{
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            using var parent = Process.GetProcessById(parentPid);
+            await parent.WaitForExitAsync();
+        }
+        catch (ArgumentException)
+        {
+            
+        }
+
+        app.Lifetime.StopApplication();
+    });
+}
+
+app.MapGet("/health", () => Results.Ok());
 
 app.MapRequirementEndpoints();
 app.MapResultEndpoints();

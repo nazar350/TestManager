@@ -10,6 +10,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestManager.Api", "TestManager.Api\TestManager.Api.csproj", "{3010AFE8-1E2B-4BAD-9E70-659B1B01C050}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestManager.App", "TestManager.App\TestManager.App.csproj", "{F9BDF289-47E9-4A5E-9AC2-301C51D3F8C4}"
+	ProjectSection(ProjectDependencies) = postProject
+		{3010AFE8-1E2B-4BAD-9E70-659B1B01C050} = {3010AFE8-1E2B-4BAD-9E70-659B1B01C050}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

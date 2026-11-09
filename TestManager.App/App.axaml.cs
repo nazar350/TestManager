@@ -1,6 +1,8 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using System.Threading.Tasks;
+using TestManager.App.Services;
 using TestManager.App.ViewModels;
 using TestManager.App.Views;
 
@@ -17,12 +19,25 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(),
-            };
+            var window = new MainWindow { Title = "TestManager: запуск сервера…" };
+            desktop.MainWindow = window;
+
+            var launcher = new ApiLauncher();
+            desktop.Exit += (_, _) => launcher.Stop();
+
+            _ = StartAsync(window, launcher);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static async Task StartAsync(MainWindow window, ApiLauncher launcher)
+    {
+        var ready = await launcher.EnsureRunningAsync();
+        window.DataContext = new MainViewModel();
+
+        window.Title = ready
+            ? "TestManager"
+            : $"TestManager: Api недоступний ({launcher.Error})";
     }
 }
