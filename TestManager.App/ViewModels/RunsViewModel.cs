@@ -30,10 +30,12 @@ public partial class RunsViewModel : ViewModelBase
     private readonly ApiClient api;
     private List<ResultResponse> currentResults = new();
     private ResultResponse? selectedResult;
+    private List<UserResponse> users = new();
 
     public ObservableCollection<TileViewModel> RunTiles { get; } = new();
     public ObservableCollection<TileViewModel> ResultTiles { get; } = new();
     public ObservableCollection<SelectableCase> CaseChoices { get; } = new();
+    public ObservableCollection<UserResponse> Testers { get; } = new();
 
     public string[] SeverityOptions { get; } = { "Low", "Medium", "High", "Critical" };
 
@@ -60,6 +62,7 @@ public partial class RunsViewModel : ViewModelBase
     [ObservableProperty] private string bugCoordinates = string.Empty;
 
     [ObservableProperty] private string statusMessage = string.Empty;
+    [ObservableProperty] private UserResponse? selectedTester;
 
     public RunsViewModel(ApiClient api)
     {
@@ -88,6 +91,10 @@ public partial class RunsViewModel : ViewModelBase
     {
         try
         {
+            users = await api.GetUsersAsync();
+            Testers.Clear();
+            foreach (var user in users.Where(u => u.Role == "Tester"))
+                Testers.Add(user);
             var runs = await api.GetRunsAsync();
             BuildRunTiles(runs);
 
@@ -108,7 +115,10 @@ public partial class RunsViewModel : ViewModelBase
 
         foreach (var run in runs.OrderByDescending(r => r.CreatedAt))
         {
-            var subtitle = $"Білд {run.BuildVersion}{Environment.NewLine}{ToLocal(run.CreatedAt):dd.MM.yyyy HH:mm}";
+            var tester = users.FirstOrDefault(u => u.Id == run.AssignedTesterId)?.Name ?? "без тестувальника";
+            var subtitle =
+                $"Білд {run.BuildVersion} · {tester}{Environment.NewLine}{ToLocal(run.CreatedAt):dd.MM.yyyy HH:mm}";
+
             RunTiles.Add(new TileViewModel(run.Name, subtitle, false, true,
                 () => _ = OpenRunAsync(run)));
         }
@@ -310,10 +320,11 @@ public partial class RunsViewModel : ViewModelBase
         try
         {
             await api.CreateRunAsync(new CreateRunRequest(
-                NewRunName.Trim(), NewRunBuild.Trim(), null, caseIds));
+                NewRunName.Trim(), NewRunBuild.Trim(), SelectedTester?.Id, caseIds));
 
             NewRunName = string.Empty;
             NewRunBuild = string.Empty;
+            SelectedTester = null;
             IsAddingRun = false;
 
             await LoadAsync();
@@ -369,7 +380,7 @@ public partial class RunsViewModel : ViewModelBase
                 string.IsNullOrWhiteSpace(BugScreenshotPath) ? null : new List<string> { BugScreenshotPath.Trim() },
                 string.IsNullOrWhiteSpace(BugLogPath) ? null : new List<string> { BugLogPath.Trim() },
                 string.IsNullOrWhiteSpace(BugCoordinates) ? null : BugCoordinates.Trim(),
-                null);
+                CurrentRun?.AssignedTesterId);
 
             await api.CreateDefectAsync(selectedResult.Id, request);
 

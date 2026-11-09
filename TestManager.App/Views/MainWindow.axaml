@@ -94,5 +94,8 @@
     <TabItem Header="Звіти">
       <views:ReportsView DataContext="{Binding Reports}"/>
     </TabItem>
+    <TabItem Header="Користувачі">
+      <views:UsersView DataContext="{Binding Users}"/>
+    </TabItem>
   </TabControl>
 </Window>

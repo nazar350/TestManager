@@ -1,8 +1,10 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TestManager.App.ViewModels"
+             xmlns:models="using:TestManager.App.Models"
              x:Class="TestManager.App.Views.RunsView"
              x:DataType="vm:RunsViewModel">
+
 
   <UserControl.Resources>
     <ItemsPanelTemplate x:Key="WrapPanelTemplate">
@@ -91,6 +93,16 @@
           <TextBlock Text="Назва"/>
           <TextBox Text="{Binding NewRunName}"/>
           <TextBlock Text="Версія білда"/>
+           <TextBlock Text="Тестувальник (необов'язково)"/>
+            <ComboBox ItemsSource="{Binding Testers}"
+                      SelectedItem="{Binding SelectedTester}"
+                      Width="260">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:UserResponse">
+                  <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
           <TextBox Text="{Binding NewRunBuild}"/>
           <TextBlock Text="Кейси прогону:" Margin="0,6,0,0"/>
           <ScrollViewer MaxHeight="200">

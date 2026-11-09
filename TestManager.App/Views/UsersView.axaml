@@ -1,0 +1,56 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TestManager.App.ViewModels"
+             x:Class="TestManager.App.Views.UsersView"
+             x:DataType="vm:UsersViewModel">
+
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+      <WrapPanel/>
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="TileTemplate" x:DataType="vm:TileViewModel">
+      <Button Classes="tile"
+              Classes.add="{Binding IsAddTile}"
+              Command="{Binding ClickCommand}"
+              IsHitTestVisible="{Binding IsClickable}">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer>
+    <StackPanel Margin="20" Spacing="14">
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Користувачі" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Button Content="Оновити" Command="{Binding LoadCommand}"/>
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding UserTiles}"
+                    ItemsPanel="{StaticResource WrapPanelTemplate}"
+                    ItemTemplate="{StaticResource TileTemplate}"/>
+
+      <Border Classes="panel" IsVisible="{Binding IsAdding}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Новий користувач" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock Text="Ім'я"/>
+          <TextBox Text="{Binding NewName}"/>
+          <TextBlock Text="Роль"/>
+          <ComboBox ItemsSource="{Binding RoleOptions}"
+                    SelectedItem="{Binding SelectedRole}"
+                    Width="220"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Button Content="Створити" Command="{Binding CreateUserCommand}"/>
+            <Button Content="Скасувати" Command="{Binding CancelFormCommand}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding StatusMessage}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

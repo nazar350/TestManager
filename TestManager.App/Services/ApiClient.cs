@@ -154,4 +154,11 @@ public class ApiClient
 
     public async Task<MetricsResponse?> GetMetricsAsync() =>
     await http.GetFromJsonAsync<MetricsResponse>("api/reports/metrics");
+
+    public async Task<UserResponse?> CreateUserAsync(string name, string role)
+    {
+        var response = await http.PostAsJsonAsync("api/users", new CreateUserRequest(name, role));
+        await EnsureSuccessAsync(response);
+        return await response.Content.ReadFromJsonAsync<UserResponse>();
+    }
 }

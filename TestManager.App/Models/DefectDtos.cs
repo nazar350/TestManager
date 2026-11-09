@@ -35,3 +35,4 @@ public record SetDefectStatusRequest(string Action);
 public record AssignDeveloperRequest(Guid DeveloperId);
 public record UserResponse(Guid Id, string Name, string Role);
 public record AttachmentResponse(Guid Id, string Type, string Data);
+public record CreateUserRequest(string Name, string Role);

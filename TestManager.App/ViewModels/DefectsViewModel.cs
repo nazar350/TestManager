@@ -125,9 +125,10 @@ public partial class DefectsViewModel : ViewModelBase
             selectedDefectId = id;
             DetailTitle = defect.Title;
             DetailDescription = defect.Description;
+            var author = defect.ReportedByUserId is null ? "невідомий" : UserName(defect.ReportedByUserId);
             DetailInfo =
                 $"Критичність: {defect.Severity}  ·  Стан: {StatusLabel(defect.Status)}  ·  " +
-                $"Виконавець: {UserName(defect.AssignedDeveloperId)}";
+                $"Виконавець: {UserName(defect.AssignedDeveloperId)}  ·  Автор: {author}";
             DetailAttachments = defect.Attachments.Count == 0
                 ? "Вкладень немає"
                 : string.Join(Environment.NewLine,
