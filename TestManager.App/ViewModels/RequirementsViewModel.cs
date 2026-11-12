@@ -17,6 +17,7 @@ public partial class RequirementsViewModel : ViewModelBase
     public ObservableCollection<TileViewModel> Tiles { get; } = new();
 
     [ObservableProperty] private bool isAdding;
+    [ObservableProperty] private string formTitle = "Нова вимога";
     [ObservableProperty] private string newTitle = string.Empty;
     [ObservableProperty] private string newDescription = string.Empty;
 
@@ -32,6 +33,7 @@ public partial class RequirementsViewModel : ViewModelBase
 
     private RequirementResponse? selectedRequirement;
     private Func<Task>? pendingDelete;
+    private Guid? editingId;
 
     public RequirementsViewModel(ApiClient api)
     {
@@ -93,6 +95,10 @@ public partial class RequirementsViewModel : ViewModelBase
 
     private void ShowAddForm()
     {
+        editingId = null;
+        FormTitle = "Нова вимога";
+        NewTitle = string.Empty;
+        NewDescription = string.Empty;
         IsShowingDetails = false;
         IsAdding = true;
         StatusMessage = string.Empty;
@@ -101,6 +107,7 @@ public partial class RequirementsViewModel : ViewModelBase
     [RelayCommand]
     private void CancelForm()
     {
+        editingId = null;
         IsAdding = false;
         IsShowingDetails = false;
     }
@@ -114,22 +121,27 @@ public partial class RequirementsViewModel : ViewModelBase
             return;
         }
 
+        var wasEditing = editingId is not null;
+
         try
         {
-            await api.CreateRequirementAsync(NewTitle.Trim(), NewDescription.Trim());
+            if (editingId is Guid id)
+                await api.UpdateRequirementAsync(id, NewTitle.Trim(), NewDescription.Trim());
+            else
+                await api.CreateRequirementAsync(NewTitle.Trim(), NewDescription.Trim());
 
+            editingId = null;
             NewTitle = string.Empty;
             NewDescription = string.Empty;
             IsAdding = false;
 
             await LoadAsync();
+            StatusMessage = wasEditing ? "Зміни збережено" : "Вимогу створено";
         }
         catch (HttpRequestException ex)
         {
             StatusMessage = Describe(ex);
         }
-
-
     }
     private void AskDelete(string text, Func<Task> action)
     {
@@ -177,5 +189,19 @@ public partial class RequirementsViewModel : ViewModelBase
                 StatusMessage = Describe(ex);
             }
         });
+    }
+
+    [RelayCommand]
+    private void EditRequirement()
+    {
+        if (selectedRequirement is null)
+            return;
+
+        editingId = selectedRequirement.Id;
+        FormTitle = "Редагування вимоги";
+        NewTitle = selectedRequirement.Title;
+        NewDescription = selectedRequirement.Description;
+        IsShowingDetails = false;
+        IsAdding = true;
     }
 }

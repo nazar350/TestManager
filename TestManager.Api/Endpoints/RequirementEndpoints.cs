@@ -46,5 +46,21 @@ public static class RequirementEndpoints
 
             return Results.NoContent();
         });
+
+        group.MapPut("/{id:guid}", async (
+        Guid id, UpdateRequirementRequest request, IRequirementRepository repo) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.Title))
+                return Results.BadRequest("Title is required");
+
+            var requirement = await repo.GetByIdAsync(id);
+            if (requirement is null)
+                return Results.NotFound();
+
+            requirement.Update(request.Title.Trim(), request.Description?.Trim() ?? string.Empty);
+            await repo.SaveChangesAsync();
+
+            return Results.Ok(new RequirementResponse(requirement.Id, requirement.Title, requirement.Description));
+        });
     }
 }

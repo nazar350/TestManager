@@ -73,6 +73,22 @@ public static class SuiteEndpoints
 
             return Results.NoContent();
         });
+
+        group.MapPut("/{id:guid}", async (
+            Guid id, UpdateSuiteRequest request, ITestSuiteRepository suites) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.Name))
+                return Results.BadRequest("Name is required");
+
+            var suite = await suites.GetByIdAsync(id);
+            if (suite is null)
+                return Results.NotFound();
+
+            suite.Update(request.Name.Trim(), request.Description?.Trim() ?? string.Empty);
+            await suites.SaveChangesAsync();
+
+            return Results.Ok(new SuiteResponse(suite.Id, suite.Name, suite.Description, suite.ParentSuiteId));
+        });
     }
 
     private static void CollectCaseIds(ITestComponent node, HashSet<Guid> ids)

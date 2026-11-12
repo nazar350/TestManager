@@ -46,5 +46,11 @@ namespace TestManager.Domain.Entities
         }
 
         public Guid GetId() => Id;
+
+        public void Update(string name, string description)
+        {
+            Name = name;
+            Description = description;
+        }
     }
 }

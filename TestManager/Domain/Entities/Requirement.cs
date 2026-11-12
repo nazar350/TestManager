@@ -22,6 +22,12 @@ namespace TestManager.Domain.Entities
         }
         public Guid GetId() => Id;
         public string GetTitle() => Title;
+
+        public void Update(string title, string description)
+        {
+            Title = title;
+            Description = description;
+        }
     }
 }
 

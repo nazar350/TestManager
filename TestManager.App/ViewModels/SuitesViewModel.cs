@@ -37,6 +37,9 @@ public partial class SuitesViewModel : ViewModelBase
     [ObservableProperty] private bool isInsideSuite;
     [ObservableProperty] private string breadcrumb = "Усі сьюти";
     [ObservableProperty] private string suitesHeader = "Сьюти";
+    [ObservableProperty] private string suiteFormTitle = "Новий сьют";
+    [ObservableProperty] private string caseFormTitle = "Новий кейс";
+
 
     [ObservableProperty] private bool isAddingSuite;
     [ObservableProperty] private bool isAddingCase;
@@ -61,8 +64,10 @@ public partial class SuitesViewModel : ViewModelBase
 
     private Guid? selectedCaseId;
     private Func<Task>? pendingDelete;
+    private Guid? editingSuiteId;
+    private Guid? editingCaseId;
+    private HashSet<Guid> selectedCaseRequirementIds = new();
 
-    
 
     public SuitesViewModel(ApiClient api)
     {
@@ -201,6 +206,9 @@ public partial class SuitesViewModel : ViewModelBase
     private void ShowAddSuiteForm()
     {
         HideForms();
+        SuiteFormTitle = "Новий сьют";
+        NewSuiteName = string.Empty;
+        NewSuiteDescription = string.Empty;
         IsAddingSuite = true;
         StatusMessage = string.Empty;
     }
@@ -208,6 +216,12 @@ public partial class SuitesViewModel : ViewModelBase
     private void ShowAddCaseForm()
     {
         HideForms();
+        CaseFormTitle = "Новий кейс";
+        NewCaseTitle = string.Empty;
+        NewCaseSteps = string.Empty;
+        NewCaseExpected = string.Empty;
+        foreach (var requirement in Requirements)
+            requirement.IsSelected = false;
         IsAddingCase = true;
         StatusMessage = string.Empty;
     }
@@ -217,6 +231,8 @@ public partial class SuitesViewModel : ViewModelBase
         IsAddingSuite = false;
         IsAddingCase = false;
         IsShowingCaseDetails = false;
+        editingSuiteId = null;
+        editingCaseId = null;
     }
 
     [RelayCommand]
@@ -231,16 +247,21 @@ public partial class SuitesViewModel : ViewModelBase
             return;
         }
 
+        var editId = editingSuiteId;
+
         try
         {
-            await api.CreateSuiteAsync(NewSuiteName.Trim(), NewSuiteDescription.Trim(), CurrentSuite?.Id);
+            if (editId is Guid id)
+                await api.UpdateSuiteAsync(id, NewSuiteName.Trim(), NewSuiteDescription.Trim());
+            else
+                await api.CreateSuiteAsync(NewSuiteName.Trim(), NewSuiteDescription.Trim(), CurrentSuite?.Id);
 
             NewSuiteName = string.Empty;
             NewSuiteDescription = string.Empty;
             HideForms();
 
             await RefreshAsync();
-            StatusMessage = "Сьют створено";
+            StatusMessage = editId is null ? "Сьют створено" : "Зміни збережено";
         }
         catch (HttpRequestException ex)
         {
@@ -265,14 +286,21 @@ public partial class SuitesViewModel : ViewModelBase
             .Select(r => r.Requirement.Id)
             .ToList();
 
+        var editId = editingCaseId;
+
         try
         {
-            await api.CreateCaseAsync(new CreateCaseRequest(
-                CurrentSuite.Id,
-                NewCaseTitle.Trim(),
-                NewCaseSteps.Trim(),
-                NewCaseExpected.Trim(),
-                requirementIds));
+            if (editId is Guid id)
+            {
+                await api.UpdateCaseAsync(id, new UpdateCaseRequest(
+                    NewCaseTitle.Trim(), NewCaseSteps.Trim(), NewCaseExpected.Trim(), requirementIds));
+            }
+            else
+            {
+                await api.CreateCaseAsync(new CreateCaseRequest(
+                    CurrentSuite.Id, NewCaseTitle.Trim(), NewCaseSteps.Trim(),
+                    NewCaseExpected.Trim(), requirementIds));
+            }
 
             NewCaseTitle = string.Empty;
             NewCaseSteps = string.Empty;
@@ -282,7 +310,7 @@ public partial class SuitesViewModel : ViewModelBase
             HideForms();
 
             await RefreshAsync();
-            StatusMessage = "Кейс створено";
+            StatusMessage = editId is null ? "Кейс створено" : "Зміни збережено";
         }
         catch (HttpRequestException ex)
         {
@@ -300,6 +328,7 @@ public partial class SuitesViewModel : ViewModelBase
 
             HideForms();
             selectedCaseId = caseId;
+            selectedCaseRequirementIds = testCase.Requirements.Select(r => r.Id).ToHashSet();
             CaseDetailTitle = testCase.Title;
             CaseDetailSteps = testCase.Steps;
             CaseDetailExpected = testCase.ExpectedResult;
@@ -313,6 +342,41 @@ public partial class SuitesViewModel : ViewModelBase
         {
             StatusMessage = Describe(ex);
         }
+    }
+
+    [RelayCommand]
+    private void EditCurrentSuite()
+    {
+        if (CurrentSuite is null)
+            return;
+
+        HideForms();
+        editingSuiteId = CurrentSuite.Id;
+        SuiteFormTitle = "Редагування сьюта";
+        NewSuiteName = CurrentSuite.Name;
+        NewSuiteDescription = CurrentSuite.Description;
+        IsAddingSuite = true;
+    }
+
+    [RelayCommand]
+    private void EditSelectedCase()
+    {
+        if (selectedCaseId is not Guid caseId)
+            return;
+
+        var title = CaseDetailTitle;
+        var steps = CaseDetailSteps;
+        var expected = CaseDetailExpected;
+
+        HideForms();
+        editingCaseId = caseId;
+        CaseFormTitle = "Редагування кейса";
+        NewCaseTitle = title;
+        NewCaseSteps = steps;
+        NewCaseExpected = expected;
+        foreach (var requirement in Requirements)
+            requirement.IsSelected = selectedCaseRequirementIds.Contains(requirement.Requirement.Id);
+        IsAddingCase = true;
     }
 
     [RelayCommand]

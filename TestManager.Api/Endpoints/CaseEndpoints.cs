@@ -63,6 +63,39 @@ public static class CaseEndpoints
 
             return Results.NoContent();
         });
+
+        group.MapPut("/{id:guid}", async (
+            Guid id,
+            UpdateCaseRequest request,
+            ITestCaseRepository cases,
+            IRequirementRepository requirements) =>
+        {
+            if (string.IsNullOrWhiteSpace(request.Title))
+                return Results.BadRequest("Title is required");
+
+            var testCase = await cases.GetByIdAsync(id);
+            if (testCase is null)
+                return Results.NotFound();
+
+            var linked = new List<Requirement>();
+            foreach (var requirementId in (request.RequirementIds ?? new List<Guid>()).Distinct())
+            {
+                var requirement = await requirements.GetByIdAsync(requirementId);
+                if (requirement is null)
+                    return Results.BadRequest($"Requirement {requirementId} not found");
+
+                linked.Add(requirement);
+            }
+
+            testCase.Update(
+                request.Title.Trim(),
+                request.Steps?.Trim() ?? string.Empty,
+                request.ExpectedResult?.Trim() ?? string.Empty);
+            testCase.SetRequirements(linked);
+
+            await cases.SaveChangesAsync();
+            return Results.Ok(ToResponse(testCase));
+        });
     }
 
     private static CaseResponse ToResponse(TestCase c) => new(

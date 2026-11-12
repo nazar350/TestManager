@@ -161,4 +161,24 @@ public class ApiClient
         await EnsureSuccessAsync(response);
         return await response.Content.ReadFromJsonAsync<UserResponse>();
     }
+
+    public async Task UpdateRequirementAsync(Guid id, string title, string description)
+    {
+        var response = await http.PutAsJsonAsync(
+            $"api/requirements/{id}", new UpdateRequirementRequest(title, description));
+        await EnsureSuccessAsync(response);
+    }
+
+    public async Task UpdateSuiteAsync(Guid id, string name, string description)
+    {
+        var response = await http.PutAsJsonAsync(
+            $"api/suites/{id}", new UpdateSuiteRequest(name, description));
+        await EnsureSuccessAsync(response);
+    }
+
+    public async Task UpdateCaseAsync(Guid id, UpdateCaseRequest request)
+    {
+        var response = await http.PutAsJsonAsync($"api/cases/{id}", request);
+        await EnsureSuccessAsync(response);
+    }
 }

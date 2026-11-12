@@ -35,5 +35,19 @@ namespace TestManager.Domain.Entities
         public Guid GetId() => Id;
         public List<Requirement> GetRequirements() => Requirements;
 
+        public void Update(string title, string steps, string expectedResult)
+        {
+            Title = title;
+            Steps = steps;
+            ExpectedResult = expectedResult;
+        }
+
+        public void SetRequirements(IEnumerable<Requirement> newRequirements)
+        {
+            Requirements.Clear();
+            foreach (var requirement in newRequirements)
+                Requirements.Add(requirement);
+        }
+
     }
 }
