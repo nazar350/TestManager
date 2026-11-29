@@ -82,7 +82,7 @@
     <TabItem Header="Вимоги">
       <views:RequirementsView DataContext="{Binding Requirements}"/>
     </TabItem>
-    <TabItem Header="Сьюти й кейси">
+    <TabItem Header="Набори й кейси">
       <views:SuitesView DataContext="{Binding Suites}"/>
     </TabItem>
     <TabItem Header="Прогони">
