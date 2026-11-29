@@ -29,9 +29,9 @@
         <Button Content="← Назад" Command="{Binding GoBackCommand}" IsVisible="{Binding IsInsideSuite}"/>
         <TextBlock Text="{Binding Breadcrumb}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
         <Button Content="Оновити" Command="{Binding LoadCommand}"/>
-        <Button Content="Редагувати цей сьют" Command="{Binding EditCurrentSuiteCommand}"
+        <Button Content="Редагувати цей набір" Command="{Binding EditCurrentSuiteCommand}"
                 IsVisible="{Binding IsInsideSuite}"/>
-        <Button Content="Видалити цей сьют" Command="{Binding DeleteCurrentSuiteCommand}"
+        <Button Content="Видалити цей набір" Command="{Binding DeleteCurrentSuiteCommand}"
                 IsVisible="{Binding IsInsideSuite}"/>
       </StackPanel>
 
