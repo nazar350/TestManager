@@ -35,9 +35,9 @@ public partial class SuitesViewModel : ViewModelBase
 
     [ObservableProperty] private SuiteResponse? currentSuite;
     [ObservableProperty] private bool isInsideSuite;
-    [ObservableProperty] private string breadcrumb = "Усі сьюти";
-    [ObservableProperty] private string suitesHeader = "Сьюти";
-    [ObservableProperty] private string suiteFormTitle = "Новий сьют";
+    [ObservableProperty] private string breadcrumb = "Усі Набори";
+    [ObservableProperty] private string suitesHeader = "Набори";
+    [ObservableProperty] private string suiteFormTitle = "Новий набір";
     [ObservableProperty] private string caseFormTitle = "Новий кейс";
 
 
@@ -96,7 +96,6 @@ public partial class SuitesViewModel : ViewModelBase
         }
     }
 
-    // Перезавантажує сьюти з Api і перебудовує поточний екран
     private async Task RefreshAsync()
     {
         allSuites = await api.GetSuitesAsync();
@@ -112,7 +111,7 @@ public partial class SuitesViewModel : ViewModelBase
     private void UpdateHeader()
     {
         IsInsideSuite = CurrentSuite is not null;
-        SuitesHeader = CurrentSuite is null ? "Сьюти" : "Підсьюти";
+        SuitesHeader = CurrentSuite is null ? "Набори" : "Вкладені набори";
 
         var names = new List<string>();
         var current = CurrentSuite;
@@ -123,7 +122,7 @@ public partial class SuitesViewModel : ViewModelBase
             current = allSuites.FirstOrDefault(s => s.Id == parentId);
         }
 
-        Breadcrumb = string.Join("  ›  ", new[] { "Усі сьюти" }.Concat(names));
+        Breadcrumb = string.Join("  ›  ", new[] { "Усі набори" }.Concat(names));
     }
 
     private void BuildSuiteTiles()
@@ -138,7 +137,7 @@ public partial class SuitesViewModel : ViewModelBase
                 () => _ = OpenSuiteAsync(suite)));
         }
 
-        SuiteTiles.Add(new TileViewModel("+", "Додати сьют", true, true, ShowAddSuiteForm));
+        SuiteTiles.Add(new TileViewModel("+", "Додати набір", true, true, ShowAddSuiteForm));
     }
 
     private async Task BuildCaseTilesAsync()
@@ -206,7 +205,7 @@ public partial class SuitesViewModel : ViewModelBase
     private void ShowAddSuiteForm()
     {
         HideForms();
-        SuiteFormTitle = "Новий сьют";
+        SuiteFormTitle = "Новий набір";
         NewSuiteName = string.Empty;
         NewSuiteDescription = string.Empty;
         IsAddingSuite = true;
@@ -243,7 +242,7 @@ public partial class SuitesViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(NewSuiteName))
         {
-            StatusMessage = "Введіть назву сьюта";
+            StatusMessage = "Введіть назву набору";
             return;
         }
 
@@ -261,7 +260,7 @@ public partial class SuitesViewModel : ViewModelBase
             HideForms();
 
             await RefreshAsync();
-            StatusMessage = editId is null ? "Сьют створено" : "Зміни збережено";
+            StatusMessage = editId is null ? "Набір створено" : "Зміни збережено";
         }
         catch (HttpRequestException ex)
         {
@@ -352,7 +351,7 @@ public partial class SuitesViewModel : ViewModelBase
 
         HideForms();
         editingSuiteId = CurrentSuite.Id;
-        SuiteFormTitle = "Редагування сьюта";
+        SuiteFormTitle = "Редагування набір";
         NewSuiteName = CurrentSuite.Name;
         NewSuiteDescription = CurrentSuite.Description;
         IsAddingSuite = true;
@@ -414,7 +413,7 @@ public partial class SuitesViewModel : ViewModelBase
             return;
 
         var suite = CurrentSuite;
-        AskDelete($"Видалити сьют «{suite.Name}» разом з підсьютами й кейсами?", async () =>
+        AskDelete($"Видалити набір «{suite.Name}» разом з вкладеними наборами й кейсами?", async () =>
         {
             try
             {
@@ -427,7 +426,7 @@ public partial class SuitesViewModel : ViewModelBase
                 UpdateHeader();
                 BuildSuiteTiles();
                 await BuildCaseTilesAsync();
-                StatusMessage = "Сьют видалено";
+                StatusMessage = "Набір видалено";
             }
             catch (HttpRequestException ex)
             {
