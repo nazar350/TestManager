@@ -3,7 +3,6 @@ using TestManager.Data.Repositories;
 using TestManager.Domain.Entities;
 using TestManager.Domain.Patterns.Builder;
 using TestManager.Domain.Patterns.Command;
-// + using: TestManager.Domain.Entities і namespace Builder-а (Ctrl+. підкаже)
 
 namespace TestManager.Api.Endpoints;
 
@@ -32,7 +31,6 @@ public static class DefectEndpoints
                 && await users.GetByIdAsync(reporterId) is null)
                 return Results.BadRequest($"User {reporterId} not found");
 
-            // Builder: збираємо дефект покроково, необов'язкові частини додаємо за потреби
             IBugReportBuilder builder = new BugReportBuilder()
                 .SetTitle(request.Title)
                 .SetDescription(request.Description ?? string.Empty)
