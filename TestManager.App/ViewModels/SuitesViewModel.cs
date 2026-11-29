@@ -426,7 +426,7 @@ public partial class SuitesViewModel : ViewModelBase
                 UpdateHeader();
                 BuildSuiteTiles();
                 await BuildCaseTilesAsync();
-                StatusMessage = "Набір видалено";
+                StatusMessage = "Набір'' видалено";
             }
             catch (HttpRequestException ex)
             {
