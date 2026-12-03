@@ -1,4 +1,4 @@
-﻿using TestManager.Domain.Entities;
+﻿using TestManager.Domain;
 
 namespace TestManager.Data.Repositories
 {

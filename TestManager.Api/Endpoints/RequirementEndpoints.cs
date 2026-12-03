@@ -1,6 +1,6 @@
 ﻿using TestManager.Api.Dtos;
 using TestManager.Data.Repositories;
-using TestManager.Domain.Entities;
+using TestManager.Domain;
 
 namespace TestManager.Api.Endpoints;
 

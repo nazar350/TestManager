@@ -1,7 +1,6 @@
 ﻿using TestManager.Api.Dtos;
 using TestManager.Data.Repositories;
-using TestManager.Domain.Entities;
-using TestManager.Domain.Patterns.Command;
+using TestManager.Domain;
 // + using на namespace-и ResultStatus, SetResultCommand, CommandHistory
 
 namespace TestManager.Api.Endpoints;

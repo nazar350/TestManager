@@ -1,6 +1,7 @@
 ﻿using TestManager.Api.Dtos;
 using TestManager.Data.Repositories;
-using TestManager.Domain.Entities;
+using TestManager.Domain;
+
 // + using на namespace-и TestSuite, TestCase, ITestComponent
 
 namespace TestManager.Api.Endpoints;

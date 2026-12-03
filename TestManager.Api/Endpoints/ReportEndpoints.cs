@@ -1,7 +1,6 @@
 ﻿using TestManager.Api.Dtos;
 using TestManager.Data.Repositories;
-using TestManager.Domain.Entities;
-using TestManager.Domain.Patterns.Visitor;
+using TestManager.Domain;
 // + using: TestManager.Domain.Entities і namespace Visitor-ів (Ctrl+. підкаже)
 
 namespace TestManager.Api.Endpoints;

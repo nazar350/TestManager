@@ -1,0 +1,19 @@
+﻿namespace TestManager.Domain
+{
+    public class Attachment
+    {
+        public Guid Id { get; private set; }
+        public AttachmentType Type { get; set; }
+        public string Data { get; set; } = string.Empty;
+        public Guid DefectId { get; private set; }
+
+        private Attachment() { }
+
+        public Attachment(AttachmentType type, string data)
+        {
+            Id = Guid.NewGuid();
+            Type = type;
+            Data = data;
+        }
+    }
+}

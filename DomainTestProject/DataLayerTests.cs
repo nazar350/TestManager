@@ -1,11 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using NUnit.Framework;
 using TestManager.Data;
 using TestManager.Data.Repositories;
-using TestManager.Domain.Entities;
-using TestManager.Domain.Patterns.Builder;
-using TestManager.Domain.Patterns.Visitor;
+using TestManager.Domain;
 // + using на namespace-и сутностей, BugReportBuilder і TraceabilityMatrixVisitor
 
 namespace DomainTestProject;

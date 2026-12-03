@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using TestManager.Api.Endpoints;
 using TestManager.Data;
 using TestManager.Data.Repositories;
-using TestManager.Domain.Patterns.Command;
 using System.Diagnostics;
+using TestManager.Domain;
 
 var builder = WebApplication.CreateBuilder(args);
 

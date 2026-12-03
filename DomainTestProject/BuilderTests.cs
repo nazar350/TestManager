@@ -1,8 +1,4 @@
-﻿using TestManager.Domain.Entities;
-using TestManager.Domain.Patterns.State;
-using TestManager.Domain.Patterns.Builder;
-using TestManager.Domain.Patterns.Command;
-using TestManager.Domain.Patterns.Visitor;
+﻿using TestManager.Domain;
 
 namespace DomainTestProject
 {
