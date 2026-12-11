@@ -50,7 +50,7 @@ MySQL 8 (InnoDB), база qa_test_manager
 ## Вимоги до середовища
 
 - Windows (клієнт).
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (для запуску з вихідного коду).
+- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (для запуску з вихідного коду).
 - MySQL 8 (сервер запущений локально).
 - Visual Studio 2022 або Rider (за бажанням).
 
@@ -138,4 +138,4 @@ dotnet test
 
 ## Технології
 
-C# / .NET 8, Avalonia UI + CommunityToolkit.Mvvm, ASP.NET Core Minimal API, Entity Framework Core + Pomelo.EntityFrameworkCore.MySql, MySQL 8, NUnit.
+C# / .NET 9, Avalonia UI + CommunityToolkit.Mvvm, ASP.NET Core Minimal API, Entity Framework Core + Pomelo.EntityFrameworkCore.MySql, MySQL 8, NUnit.
