@@ -207,15 +207,22 @@ public partial class RunsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private Task MarkPassedAsync() => SetStatusAsync("Passed");
+    private async Task MarkPassedAsync() => await SetStatusAsync("Passed");
 
     [RelayCommand]
-    private Task MarkBlockedAsync() => SetStatusAsync("Blocked");
+    private async Task MarkBlockedAsync()
+    {
+        // Заблокований кейс зазвичай блокує дефект, тому одразу пропонуємо баг-репорт
+        if (await SetStatusAsync("Blocked"))
+            OpenBugForm("Critical");
+    }
 
-    private async Task SetStatusAsync(string status)
+    private async Task<bool> SetStatusAsync(string status)
     {
         if (selectedResult is null)
-            return;
+            return false;
+
+        IsReportingBug = false;   // вибір іншого статусу закриває форму баг-репорту
 
         try
         {
@@ -231,10 +238,12 @@ public partial class RunsViewModel : ViewModelBase
             }
 
             StatusMessage = $"Збережено: {StatusLabel(status)}";
+            return true;
         }
         catch (HttpRequestException ex)
         {
             StatusMessage = Describe(ex);
+            return false;
         }
     }
 
@@ -334,10 +343,12 @@ public partial class RunsViewModel : ViewModelBase
         {
             StatusMessage = Describe(ex);
         }
-    }
+    }  
 
     [RelayCommand]
-    private void StartBugReport()
+    private void StartBugReport() => OpenBugForm("Medium");
+
+    private void OpenBugForm(string severity)
     {
         if (selectedResult is null)
             return;
@@ -348,7 +359,7 @@ public partial class RunsViewModel : ViewModelBase
             $"Кроки:{Environment.NewLine}{ResultSteps}{Environment.NewLine}{Environment.NewLine}" +
             $"Очікувалось: {ResultExpected}{Environment.NewLine}{Environment.NewLine}" +
             "Фактично: ";
-        SelectedSeverity = "Medium";
+        SelectedSeverity = severity;
         BugScreenshotPath = string.Empty;
         BugLogPath = string.Empty;
         BugCoordinates = string.Empty;
@@ -387,7 +398,7 @@ public partial class RunsViewModel : ViewModelBase
             IsReportingBug = false;
             IsShowingResultDetails = false;
             await ReloadResultsAsync();
-            StatusMessage = "Дефект створено, кейс позначено як проваленийFailed";
+            StatusMessage = "Дефект створено";
         }
         catch (HttpRequestException ex)
         {

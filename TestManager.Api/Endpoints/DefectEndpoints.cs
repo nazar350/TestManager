@@ -43,6 +43,9 @@ public static class DefectEndpoints
             foreach (var path in request.LogPaths ?? new List<string>())
                 builder.AttachLog(path);
 
+            if (result.GetStatus() is not (ResultStatus.Failed or ResultStatus.Blocked))
+                result.SetStatus(ResultStatus.Failed);
+
             if (!string.IsNullOrWhiteSpace(request.Coordinates))
                 builder.SetCoordinates(request.Coordinates);
 

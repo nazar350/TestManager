@@ -230,4 +230,52 @@ public class DataLayerTests
         var gapRow = matrix.Single(r => r.RequirementId == uncovered.Id);
         Assert.That(gapRow.TestCaseId, Is.Null);
     }
+
+    [Test]
+    public async Task GetTree_And_SetResult_Are_Fast()
+    {
+        var root = new TestSuite("Root", "root");
+        await _suites.AddAsync(root);
+
+        var run = new TestRun("Perf run", "1.0.0");
+        for (int s = 0; s < 5; s++)
+        {
+            var child = new TestSuite($"Suite {s}", "desc");
+            root.AddChild(child);
+            await _suites.AddAsync(child);
+
+            for (int c = 0; c < 10; c++)
+            {
+                var testCase = new TestCase($"Case {s}-{c}", "steps", "expected");
+                child.AddChild(testCase);
+                await _cases.AddAsync(testCase);
+                run.AddResult(new Result(testCase));
+            }
+        }
+        await _runs.AddAsync(run);
+        await _runs.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var tree = (TestSuite)await _suites.GetTreeAsync(root.Id);
+        sw.Stop();
+        var treeMs = sw.ElapsedMilliseconds;
+        TestContext.WriteLine($"GetTreeAsync (50 кейсів): {treeMs} ms");
+
+        Assert.That(tree.GetChildren().Count, Is.EqualTo(5));
+        Assert.That(treeMs, Is.LessThan(1000));
+
+        var results = await _results.GetByTestRunAsync(run.Id);
+        var first = results.First();
+
+        sw.Restart();
+        first.SetStatus(ResultStatus.Passed);
+        await _results.SaveChangesAsync();
+        sw.Stop();
+        var setMs = sw.ElapsedMilliseconds;
+        TestContext.WriteLine($"SetResult + збереження: {setMs} ms");
+
+        Assert.That(setMs, Is.LessThan(1000));
+    }
+
 }
